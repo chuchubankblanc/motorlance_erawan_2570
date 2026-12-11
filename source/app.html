@@ -252,6 +252,7 @@ body.mourn{--loy-dusk:#3f3f46;--loy-night:#18181b}
   .loy-hero.has-img::after{left:0;width:100%;height:210px;bottom:auto;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
   .loy-hero.has-img .inner{max-width:100%;padding-right:0}
 }
+.loy-demo{align-self:flex-start;font:700 13px var(--font-body);color:#1a1a1a;background:#fde047;border-radius:999px;padding:3px 12px;letter-spacing:.02em}
 /* แท็บงานพิเศษจาก Google Sheet: สีของแต่ละหมวดมาทาง --c */
 .tab[hidden]{display:none}
 .loy-hero.plain .moon,.loy-hero.plain .kt{display:none}
@@ -657,6 +658,7 @@ function buildEvent(settingRows, dataRows, header){
 let EVT=null, EVT_SRC='', EVT_AT=null;
 const evtReady=(async()=>{
   try{
+    if(CFG.demo) throw new Error('หน้าตัวอย่าง ใช้ข้อมูลจำลอง');
     const get=async s=>{
       const r=await fetch(sheetUrl(s),{cache:'no-store'});
       if(!r.ok) throw new Error('HTTP '+r.status);
@@ -750,9 +752,10 @@ function addBoat(c,h,n,ul,usedBridges){
 function buildLoy(){
   const chips=document.getElementById('loyChips'), panel=document.getElementById('loyPanel'), src=document.getElementById('loySrc');
   const hhmm=EVT_AT.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-  let msg=EVT_SRC==='sheet' ? 'ข้อมูลจาก Google Sheet · อัปเดตเมื่อ '+hhmm+' น.' : FALLBACK.rows.length ? 'แสดงข้อมูลสำรองที่บันทึกไว้ในเว็บ เพราะโหลด Google Sheet ไม่ได้' : 'ยังโหลดข้อมูลจาก Google Sheet ไม่ได้ ลองรีเฟรชหน้าอีกครั้ง';
+  let msg=CFG.demo ? 'หน้าตัวอย่าง · ข้อมูลจำลอง ยังไม่ใช่ข้อมูลจริง' : EVT_SRC==='sheet' ? 'ข้อมูลจาก Google Sheet · อัปเดตเมื่อ '+hhmm+' น.' : FALLBACK.rows.length ? 'แสดงข้อมูลสำรองที่บันทึกไว้ในเว็บ เพราะโหลด Google Sheet ไม่ได้' : 'ยังโหลดข้อมูลจาก Google Sheet ไม่ได้ ลองรีเฟรชหน้าอีกครั้ง';
   if(EVT.skipped.length) msg+=' · ข้ามแถวที่ '+EVT.skipped.join(', ')+' ใน Sheet (พิกัดไม่ถูกต้อง)';
   src.textContent=msg; src.classList.toggle('warn', EVT_SRC!=='sheet' || EVT.skipped.length>0);
+  if(CFG.demo && !document.querySelector('.loy-demo')) document.getElementById('loyEyebrow').insertAdjacentHTML('beforebegin','<span class="loy-demo">ตัวอย่างหน้าจอ · ข้อมูลจำลอง</span>');
   chips.innerHTML='<button type="button" class="loy-chip all" data-filter="all" aria-pressed="true"><b>✓</b>ทั้งหมด</button>';
   if(!EVT.cats.length) panel.insertAdjacentHTML('beforeend','<section><p class="loy-empty">ยังไม่มีข้อมูลจุด standby</p></section>');
   const usedBridges=new Set();
@@ -805,7 +808,10 @@ function initLoy(){
 let loyFilter='all';
 function loyBounds(){
   const b=L.latLngBounds([]);
-  Object.entries(LOY_G).forEach(([k,g])=>{ if(loyFilter==='all'||k===loyFilter) g.eachLayer(l=>b.extend(l.getBounds?l.getBounds():l.getLatLng())); });
+  // ซูมให้พอดีกับหมุด (ไม่นับเส้นแม่น้ำ ซึ่งยาวจนดึงแผนที่ออกไปไกล) ยกเว้นตอนกรองดู HYDROLANCE หรือไม่มีหมุดเลย
+  const take=withLines=>Object.entries(LOY_G).forEach(([k,g])=>{ if(loyFilter==='all'||k===loyFilter) g.eachLayer(l=>{ if(l instanceof L.Marker) b.extend(l.getLatLng()); else if(withLines) b.extend(l.getBounds?l.getBounds():l.getLatLng()); }); });
+  const boat=EVT&&EVT.cats.some(c=>c.key===loyFilter&&c.icon==='boat');
+  take(boat); if(!b.isValid()) take(true);
   return b;
 }
 function setLoyFilter(k){

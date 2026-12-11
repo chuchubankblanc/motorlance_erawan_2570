@@ -17,3 +17,11 @@ for d in ('vendor', 'fonts'):
     if os.path.exists(out+'/'+d): shutil.rmtree(out+'/'+d)
     shutil.copytree(work+'/'+d, out+'/'+d)
 print('ok', out)
+# หน้าตัวอย่าง (ข้อมูลจำลอง) ถ้ามี demo/demo.js: สำเนาหน้า + โหลด demo.js ทับ config และไม่ให้ search engine เก็บ
+if os.path.exists(out+'/demo/demo.js'):
+    d = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="../">\n<meta name="robots" content="noindex">', 1)
+    d = re.sub(r'<title>', '<title>ตัวอย่าง · ', d, count=1)
+    d = d.replace('<script src="config.js"></script>', '<script src="config.js"></script>\n<script src="demo/demo.js"></script>', 1)
+    d = d.replace('content="'+base+'"', 'content="'+base+'demo/"')
+    open(out+'/demo/index.html', 'w').write(d)
+    print('ok demo')
