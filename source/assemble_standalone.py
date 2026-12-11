@@ -6,7 +6,7 @@ page = open(work+'/index.html').read()
 page = re.sub(r'<title>[^<]*</title>', '<title>'+title+'</title>', page, count=1)
 i = page.index('<meta name="description"'); j = page.index('\n', page.index('<meta name="twitter:card"'))+1
 t = [('og:type','website'),('og:site_name','ศูนย์เอราวัณ สำนักการแพทย์ กรุงเทพมหานคร'),('og:title',title),('og:description',desc),
-     ('og:url',base),('og:locale','th_TH'),('og:image',base+'og.jpg?v=1'),('og:image:width','1200'),('og:image:height','630')]
+     ('og:url',base),('og:locale','th_TH'),('og:image',base+'og.jpg?v=2'),('og:image:width','1200'),('og:image:height','630')]
 meta = '<meta name="description" content="%s">\n' % desc + ''.join('<meta property="%s" content="%s">\n' % kv for kv in t) + '<meta name="twitter:card" content="summary_large_image">\n'
 page = page[:i] + meta + page[j:]
 # config.js แก้ได้ในหน้าเว็บ GitHub (ลิงก์ Google Sheet, หัวข้อเริ่มต้น) โดยไม่ต้อง build ใหม่

@@ -907,6 +907,25 @@ a.loy-tel{font-weight:600}
 .loy-n.mtl{background:var(--loy-mtl);box-shadow:0 0 0 3px rgba(240,138,18,.2)}
 @media (max-width:900px){.loy-main .mapbox{position:relative;top:0;height:68vh}}
 @media (max-width:600px){.loy-hero{padding:18px 16px 30px}.loy-hero .inner{max-width:100%;padding-right:44px}.loy-hero .moon{width:38px;height:38px;right:14px;top:14px;box-shadow:0 0 0 8px rgba(255,211,107,.14),0 0 30px 6px rgba(255,211,107,.45)}.loy-hero .kt{right:12px;width:44px}}
+/* ธีมไว้ทุกข์ (งานพระราชพิธี): ขาวดำ ไม่มีภาพประกอบเทศกาล + ภาพ header จาก CFG.heroImage */
+.loy-sub{margin:0;font:500 clamp(14px,1.35vw,17px)/1.45 var(--font-body);color:rgba(255,255,255,.82);letter-spacing:.01em}
+.loy-sub:empty{display:none}
+body.mourn{--loy-dusk:#3f3f46;--loy-night:#18181b}
+.loy-hero.mourn{background:linear-gradient(100deg,#0a0a0b 0%,#18181a 55%,#26262a 100%)}
+.loy-hero.mourn .waves{display:none}
+.loy-hero.mourn .eyebrow{color:rgba(255,255,255,.7)}
+.loy-hero.mourn .loy-title em{color:#fff}
+.loy-hero.mourn .loy-chip.all b{background:#3f3f46}
+.loy-hero.mourn .loy-chip:focus-visible{outline-color:#fff}
+.loy-hero .inner{z-index:1}
+.loy-hero.has-img{min-height:240px}
+.loy-hero.has-img::after{content:"";position:absolute;top:0;right:0;bottom:0;width:min(44%,560px);background:var(--hero-img) center 22%/cover no-repeat;filter:grayscale(1);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42%);mask-image:linear-gradient(90deg,transparent 0,#000 42%)}
+.loy-hero.has-img .inner{max-width:min(760px,60%)}
+@media (max-width:760px){
+  .loy-hero.has-img{padding-top:200px}
+  .loy-hero.has-img::after{left:0;width:100%;height:210px;bottom:auto;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+  .loy-hero.has-img .inner{max-width:100%;padding-right:0}
+}
 /* แท็บงานพิเศษจาก Google Sheet: สีของแต่ละหมวดมาทาง --c */
 .tab[hidden]{display:none}
 .loy-hero.plain .moon,.loy-hero.plain .kt{display:none}
@@ -961,6 +980,7 @@ a.loy-tel{font-weight:600}
       <div class="inner">
         <span class="eyebrow" id="loyEyebrow"></span>
         <h2 class="loy-title" id="loyTitle"></h2>
+        <p class="loy-sub" id="loySub"></p>
         <div class="loy-chips" id="loyChips" role="group" aria-label="กรองตามประเภท"></div>
         <p class="loy-hint">กดป้ายด้านบนเพื่อดูเฉพาะประเภทนั้น · กดซ้ำเพื่อดูทั้งหมด</p>
       </div>
@@ -1338,8 +1358,13 @@ function applySettings(){
   const show=ONLY_STANDBY || (s['แสดงแท็บ']||'ใช่')!=='ไม่';
   tab.hidden=!show;
   document.getElementById('loyEyebrow').textContent=s['บรรทัดบน']||'';
-  document.getElementById('loyTitle').innerHTML=esc(s['หัวข้อ']||'จุด standby การแพทย์ฉุกเฉิน').replace(/standby/i,'<em>$&</em>');
-  document.getElementById('loyHero').classList.toggle('plain', (s['ธีม']||'')!=='ลอยกระทง');
+  // ขึ้นบรรทัดใหม่ในหัวข้อด้วย " | "
+  document.getElementById('loyTitle').innerHTML=(s['หัวข้อ']||'จุด standby การแพทย์ฉุกเฉิน').split(/\s*\|\s*/).map(t=>esc(t).replace(/standby/i,'<em>$&</em>')).join('<br>');
+  document.getElementById('loySub').textContent=s['บรรทัดล่าง']||'';
+  const hero=document.getElementById('loyHero'), theme=s['ธีม']||'';
+  hero.classList.toggle('plain', theme!=='ลอยกระทง');
+  hero.classList.toggle('mourn', theme==='ไว้ทุกข์'); document.body.classList.toggle('mourn', theme==='ไว้ทุกข์');
+  if(CFG.heroImage){ hero.style.setProperty('--hero-img','url("'+CFG.heroImage+'")'); hero.classList.add('has-img'); }
   if(!show && !document.getElementById('viewLoy').hidden) showView('map');
 }
 
