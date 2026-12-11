@@ -12,7 +12,7 @@
 ระยะทางที่แสดงเป็นระยะเส้นตรง ระยะวิ่งจริงจะไกลกว่า
 
 ## อัปเดตข้อมูล
-แก้ไฟล์ docx ของพิกัดแล้วรัน `python3 source/build.py <districts.geojson> <file.docx> source/data.js <subdistricts.geojson>` และ `python3 source/assemble.py source` (ดูสคริปต์)
+ดูขั้นตอนทั้งหมดใน [docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md) (ไม่ต้องใช้ Claude Code) และ template สำหรับงานถัดไปใน [docs/TEMPLATE-standby-map-loykrathong-2569.md](docs/TEMPLATE-standby-map-loykrathong-2569.md)
 
 ## แม่น้ำเจ้าพระยา
 เส้นกึ่งกลางแม่น้ำได้จากแนวเขตปกครองที่ลากตามกลางลำน้ำ: `python3 source/river.py <districts.geojson> river.json`
