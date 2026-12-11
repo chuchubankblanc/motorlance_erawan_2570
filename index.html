@@ -838,7 +838,14 @@ body.only-standby .tabs{display:none}
 .loy-chip[aria-pressed="true"]{background:#fff;color:var(--loy-night);border-color:#fff;font-weight:600}
 .loy-chip.all b{background:var(--loy-dusk);font-size:13px}
 .loy-hint{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.75)}
-.loy-panel section[hidden]{display:none}
+.loy-panel section[hidden],.loy-panel [hidden]{display:none!important}
+.loy-search{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.loy-search input{flex:1 1 300px;max-width:560px;min-width:0;font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-opacity='.8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.5-4.5'/%3E%3C/svg%3E") no-repeat 13px 50%/18px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px 9px 40px;backdrop-filter:blur(2px)}
+.loy-search input::placeholder{color:rgba(255,255,255,.68)}
+.loy-search input:focus{outline:none;border-color:#fff;background-color:rgba(255,255,255,.22)}
+.loy-search input::-webkit-search-cancel-button{filter:grayscale(1) invert(1) brightness(1.6);cursor:pointer}
+.loy-qn{font-size:13px;color:rgba(255,255,255,.85)}
+.loy-none{margin:0;padding:14px;border-radius:10px;background:var(--loy-soft);color:var(--muted)}
 .loy-chip b{font:700 16px/1 var(--font-display);min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;color:#fff}
 .loy-chip.hydro b{background:linear-gradient(120deg,#0ea5e9,#14b8a6);padding:0 2px}
 .loy-chip.amb b{background:var(--loy-amb)}.loy-chip.als b{background:var(--loy-als)}.loy-chip.mtl b{background:var(--loy-mtl)}.loy-chip.time b{background:var(--loy-river);font-size:13px;padding:0 6px}
@@ -983,7 +990,8 @@ body.mourn{--loy-dusk:#3f3f46;--loy-night:#18181b}
         <h2 class="loy-title" id="loyTitle"></h2>
         <p class="loy-sub" id="loySub"></p>
         <div class="loy-chips" id="loyChips" role="group" aria-label="กรองตามประเภท"></div>
-        <p class="loy-hint">กดป้ายด้านบนเพื่อดูเฉพาะประเภทนั้น · กดซ้ำเพื่อดูทั้งหมด</p>
+        <div class="loy-search" role="search"><input type="search" id="loyQ" placeholder="ค้นหาชื่อหน่วยปฏิบัติการ หรือ สถานที่ standby" aria-label="ค้นหาชื่อหน่วยปฏิบัติการ หรือ สถานที่ standby" autocomplete="off" enterkeyhint="search"><span class="loy-qn" id="loyQn" aria-live="polite"></span></div>
+        <p class="loy-hint">กดป้ายด้านบนเพื่อดูเฉพาะประเภทนั้น · กดซ้ำเพื่อดูทั้งหมด · พิมพ์ในช่องค้นหาเพื่อหาหน่วยหรือสถานที่</p>
       </div>
     </div>
     <div class="main loy-main">
@@ -993,6 +1001,7 @@ body.mourn{--loy-dusk:#3f3f46;--loy-night:#18181b}
       </div>
       <aside class="panel loy-panel" id="loyPanel">
         <p class="loy-src" id="loySrc">กำลังโหลดข้อมูล…</p>
+        <p class="loy-none" id="loyNone" hidden></p>
       </aside>
     </div>
   </div>
@@ -1370,7 +1379,10 @@ function applySettings(){
   if(!show && !document.getElementById('viewLoy').hidden) showView('map');
 }
 
-let loyMap=null; const LOY_G={};  // layer group ต่อหมวด ใช้กรองการแสดงผล
+let loyMap=null; const LOY_G={};
+// รายการสำหรับค้นหา: 1 รายการ = 1 จุดบนแผนที่ ค้นได้จากชื่อหน่วยและสถานที่ standby
+const LOY_E=[]; let loyQ='';
+const normQ=s=>String(s||'').toLowerCase().replace(/\s+/g,'');  // layer group ต่อหมวด ใช้กรองการแสดงผล
 function loyIcon(c,n){
   const svg=c.icon==='mtl' ? ICON_MTL : ICON_AMB.replace(/#e23d4b/g,c.color);
   return L.divIcon({className:'',html:'<div class="loy-ico" style="--c:'+c.color+'">'+svg+'<span>'+n+'</span></div>',iconSize:[46,34],iconAnchor:[23,17]});
@@ -1388,6 +1400,7 @@ function addPoint(c,p,n,ul){
   li.innerHTML='<button type="button" class="loy-row"><span class="loy-n">'+n+'</span><span class="nm">'+esc(p.at)+'</span><span class="at">'+sub+'</span></button>'+telHtml(p.tel);
   li.firstChild.onclick=()=>flyOpen([p.lat,p.lng],m);
   ul.appendChild(li);
+  LOY_E.push({cat:c.key,txt:normQ(p.at+' '+p.unit),layers:[m],el:li,item:li});
 }
 function addGroup(c,g,n,ul){
   const times=[...new Set(g.pts.map(p=>p.time).filter(Boolean))];
@@ -1402,6 +1415,7 @@ function addGroup(c,g,n,ul){
     b.textContent=p.at+(times.length>1&&p.time?' ('+p.time+')':'');
     b.onclick=()=>flyOpen([p.lat,p.lng],m);
     box.appendChild(b);
+    LOY_E.push({cat:c.key,txt:normQ(g.unit+' '+p.at),layers:[m],el:b,item:li});
   });
   ul.appendChild(li);
 }
@@ -1414,7 +1428,7 @@ function addBoat(c,h,n,ul,usedBridges){
   let line=null;
   if(zone){
     const a=BRIDGES[Math.min(fi,ti)].i, b=BRIDGES[Math.max(fi,ti)].i, path=RIVER.slice(a,b+1);
-    L.polyline(path,{color:'#ffffff',weight:17,opacity:.55,interactive:false,lineCap:'round'}).addTo(LOY_G[c.key]);
+    var halo=L.polyline(path,{color:'#ffffff',weight:17,opacity:.55,interactive:false,lineCap:'round'}).addTo(LOY_G[c.key]);
     line=L.polyline(path,{color:col,weight:11,opacity:.9,lineCap:'round'}).bindPopup(html).addTo(LOY_G[c.key]);
     [fi,ti].forEach(k=>usedBridges.add(k));
   }
@@ -1424,6 +1438,7 @@ function addBoat(c,h,n,ul,usedBridges){
   li.innerHTML='<button type="button" class="loy-row"><span class="loy-n hydro" style="--c:'+col+'">⛴</span><span class="nm">'+esc(title)+'</span><span class="at">'+esc(zone||h.at)+'</span></button>'+telHtml(h.tel);
   li.firstChild.onclick=line ? ()=>{loyMap.flyToBounds(line.getBounds().pad(.25),{duration:.6});setTimeout(()=>line.openPopup(),650);} : ()=>flyOpen([h.lat,h.lng],m);
   ul.appendChild(li);
+  LOY_E.push({cat:c.key,txt:normQ([h.unit,h.at,title,zone,h.from,h.to].join(' ')),layers:line?[m,line,halo]:[m],el:li,item:li});
 }
 
 function buildLoy(){
@@ -1451,6 +1466,9 @@ function buildLoy(){
       L.circleMarker(RIVER[br.i],{radius:6,color:'#1b1f4b',weight:2.5,fillColor:'#ffffff',fillOpacity:1}).bindTooltip(br.name,{permanent:true,direction:br.dir||'right',offset:[br.dir==='left'?-8:8,0],className:'bridge-label'}).addTo(LOY_G[c.key]);});
   });
   chips.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>setLoyFilter(b.dataset.filter));
+  const qi=document.getElementById('loyQ'); let qt=0;
+  qi.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{loyQ=qi.value.trim();applyLoy(true);},250);};
+  qi.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qt);loyQ=qi.value.trim();applyLoy(true);qi.blur();}else if(e.key==='Escape'){qi.value='';loyQ='';applyLoy(true);}};
   document.getElementById('loyRiver').hidden=!EVT.cats.some(c=>c.icon==='boat');
   const sync=()=>document.getElementById('loyMap').classList.toggle('loy-far',loyMap.getZoom()<12.5);
   loyMap.on('zoomend',sync);
@@ -1494,10 +1512,27 @@ function loyBounds(){
 function setLoyFilter(k){
   loyFilter=(k===loyFilter&&k!=='all')?'all':k;
   document.querySelectorAll('[data-filter]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.filter===loyFilter)));
-  document.querySelectorAll('[data-kind]').forEach(sec=>sec.hidden=!(loyFilter==='all'||sec.dataset.kind===loyFilter));
+  applyLoy(true);
+}
+// ใช้ทั้งตัวกรองหมวดและคำค้นร่วมกัน: ซ่อนหมุด/รายการที่ไม่ตรง อัปเดตตัวเลขบนป้าย แล้วซูมไปยังผลลัพธ์
+function applyLoy(fly){
+  const q=normQ(loyQ), inCat=k=>loyFilter==='all'||k===loyFilter;
+  const items={}, shown=new Set(), secs=new Set(); let hits=0;
+  LOY_E.forEach(e=>{
+    const ok=!q||e.txt.includes(q), g=LOY_G[e.cat];
+    e.layers.forEach(l=>{ if(ok&&!g.hasLayer(l)) g.addLayer(l); else if(!ok&&g.hasLayer(l)) g.removeLayer(l); });
+    e.el.hidden=!ok;
+    if(ok){ (items[e.cat]=items[e.cat]||new Set()).add(e.item); shown.add(e.item); if(inCat(e.cat)){ secs.add(e.cat); hits++; } }
+  });
+  LOY_E.forEach(e=>{ if(e.item!==e.el) e.item.hidden=!shown.has(e.item); });
+  document.querySelectorAll('[data-kind]').forEach(sec=>{ sec.hidden=!secs.has(sec.dataset.kind); const sm=sec.querySelector('.loy-sec-h small'); if(!sm)return; if(sm.dataset.all==null) sm.dataset.all=sm.innerHTML; const n=items[sec.dataset.kind]?items[sec.dataset.kind].size:0; sm.innerHTML=q ? 'พบ <b>'+n+'</b> จาก '+sm.dataset.all.replace(/<[^>]+>/g,'') : sm.dataset.all; });
+  document.querySelectorAll('.loy-chip[data-filter]').forEach(c=>{ const k=c.dataset.filter; if(k==='all')return; const n=items[k]?items[k].size:0; c.querySelector('b').textContent=n; c.style.opacity=q&&!n?'.4':''; });
+  const qn=document.getElementById('loyQn'), none=document.getElementById('loyNone');
+  if(qn) qn.textContent=q ? (hits ? 'พบ '+hits+' จุด' : 'ไม่พบ') : '';
+  if(none){ none.hidden=!(q&&!hits); none.textContent=q&&!hits ? 'ไม่พบหน่วยหรือสถานที่ที่ตรงกับ “'+loyQ+'”'+(loyFilter!=='all'?' ในประเภทที่เลือก ลองกด "ทั้งหมด"':'') : ''; }
   if(!loyMap)return;
-  Object.entries(LOY_G).forEach(([kk,g])=>{const on=loyFilter==='all'||kk===loyFilter;if(on&&!loyMap.hasLayer(g))g.addTo(loyMap);if(!on)loyMap.removeLayer(g);});
-  const b=loyBounds();if(b.isValid())loyMap.flyToBounds(b.pad(.15),{duration:.6,maxZoom:14});
+  Object.entries(LOY_G).forEach(([kk,g])=>{const on=inCat(kk);if(on&&!loyMap.hasLayer(g))g.addTo(loyMap);if(!on)loyMap.removeLayer(g);});
+  if(fly&&(!q||hits)){ const b=loyBounds(); if(b.isValid()) loyMap.flyToBounds(b.pad(.15),{duration:.6,maxZoom:q?16:14}); }
 }
 document.getElementById('loyFit').onclick=()=>{if(!loyMap)return;const b=loyBounds();if(b.isValid())loyMap.flyToBounds(b.pad(.12),{duration:.6,maxZoom:14});};
 document.getElementById('loyRiver').onclick=()=>loyMap&&loyMap.flyToBounds(L.latLngBounds(RIVER.slice(BRIDGES[0].i,BRIDGES[2].i+1)).pad(.15),{duration:.6});
