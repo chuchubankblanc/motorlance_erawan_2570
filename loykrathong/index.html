@@ -817,6 +817,7 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 1
 :root[data-theme="dark"]{--loy-soft:#1e1c36;--loy-soft-2:#2a2650;--loy-water:#172038;--loy-line:#46507e;--loy-ink:#d9d4ff}
 .tab.loy[aria-selected="true"]{background:linear-gradient(120deg,var(--loy-dusk),var(--loy-lotus));color:#fff}
 body.loy-mode .wrap>header{display:none}
+body.only-standby .tabs{display:none}
 #viewLoy{display:flex;flex-direction:column;gap:14px}
 #viewLoy[hidden]{display:none}
 .loy-hero{position:relative;overflow:hidden;border-radius:14px;color:#fff;padding:22px 24px 30px;
@@ -1228,12 +1229,16 @@ function renderDetail(){
 }
 // ---------- แท็บงานพิเศษ (standby) — ข้อมูลจาก Google Sheet
 // admin แก้ไฟล์ admin (ส่วนตัว) → ไฟล์สาธารณะดึงเฉพาะคอลัมน์ที่แสดงบนเว็บด้วย IMPORTRANGE → เว็บอ่านไฟล์สาธารณะ
-const SHEET_ID = '14doU0cev9ovig3T4k9Re6uGESLsCrXxYv2LWLSXIIqs';
+// เว็บอื่นที่ใช้โค้ดนี้ (เช่น เว็บงานเฉพาะวัน) ตั้งค่าเหล่านี้ทับได้ผ่าน window.STANDBY_CONFIG
+const CFG = window.STANDBY_CONFIG || {};
+const SHEET_ID = CFG.sheetId || '14doU0cev9ovig3T4k9Re6uGESLsCrXxYv2LWLSXIIqs';
+const SHEET_TABS = Object.assign({data:'จุดจอด', settings:'ตั้งค่า'}, CFG.tabs||{});
+const ONLY_STANDBY = !!CFG.onlyStandby;
 const sheetUrl = s => 'https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(s)+'&t='+Math.floor(Date.now()/60000);
 // ลำดับคอลัมน์ของไฟล์สาธารณะ (ไฟล์ admin มีคอลัมน์ชื่อผู้รับผิดชอบเพิ่ม ซึ่งไม่ถูกส่งมา)
 const COLS = ['at','lat','lng','unit','level','spec','tel','time','from','to','note'];
 // ข้อมูลสำรอง ใช้เมื่อโหลด Google Sheet ไม่ได้ (สำเนางานลอยกระทง 2569)
-const FALLBACK = {"settings":[["แสดงแท็บ","ใช่"],["ชื่อแท็บ","ลอยกระทง 24 พ.ย."],["บรรทัดบน","งานลอยกระทง · วันอังคารที่ 24 พฤศจิกายน 2569"],["หัวข้อ","ศูนย์เอราวัณจัดรถพยาบาลเข้า standby ตามจุดจอดดังนี้"],["ธีม","ลอยกระทง"]],"rows":[["จุดจอดวัดวิมุต (วัดวิมุตยาราม)","13.788000","100.504000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","090-599-9896","","","",""],["จุดจอดจรัญสนิทวงศ์ (สะพานพระปกเกล้า)","13.739500","100.498500","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","063-459-3322","","","",""],["จุดจอดบางซื่อ (สน.ดอนเมือง)","13.917000","100.596000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","097-073-3214","","","",""],["จุดจอดดินแดง (วัดเสมียนนารี)","13.825500","100.555000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","085-853-6089","","","",""],["จุดจอดลาดพร้าว (สำนักงานเขตลาดพร้าว)","13.803651","100.607395","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","091-060-2701","","","",""],["จุดจอดบึงกุ่ม (สำนักงานเขตบึงกุ่ม)","13.785800","100.668000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","091-076-1554","","","",""],["จุดจอดศบฉ. (ถนนทรงวาด)","13.739300","100.508000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","092-980-3919","","","",""],["จุดจอดอุโมงค์พระลาน (วัดภูเขาทอง)","13.753800","100.506600","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","093-435-5155","","","",""],["ป้อมมหากาฬ","13.755600","100.505000","รพ.เวชการุณย์รัศมิ์","ALS","","080-941-6259","","","",""],["ป้อมพระสุเมรุ (สวนสันติชัยปราการ)","13.763800","100.495500","รพ.สิรินธร","ALS","","083-156-1669","","","",""],["งานลอยกระทง สะพานพระราม 8","13.770300","100.500000","รพ.กลาง","ALS","","090-225-5934","","","",""],["สวนสาธารณะเฉลิมพระเกียรติ 6 รอบพระชนมพรรษา (สะพานพระราม 9)","13.684000","100.515000","รพ.เจริญกรุงประชารักษ์","ALS","","065-636-6451","","","",""],["คลองโอ่งอ่าง (งานดิวาลี ลิตเติ้ลอินเดีย)","13.745000","100.500500","รพ.หลวงพ่อทวีศักดิ์ฯ","ALS","","081-619-1081","","","",""],["จุดรพ.กลาง","13.747176","100.509348","MTL วรจักร","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.บุษราคัม","13.889737","100.657197","MTL วรจักร","MOTORLANCE","","","เวรบ่าย","","",""],["จุดตลาดพลู","13.722506","100.478384","MTL ตากสิน","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.มิตรประชา","13.712246","100.431919","MTL ตากสิน","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสดพ.ทุ่งครุ","13.619149","100.510524","MTL เจริญกรุง","MOTORLANCE","","","เวรบ่าย","","",""],["จุดไบเทค บางนา","13.669622","100.610154","MTL บางนา กทม.","MOTORLANCE","","","เวรบ่าย ถึง 21.00 น.","","",""],["จุดรพ.รัตนประชารักษ์","13.910005","100.752990","MTL รัตนประชารักษ์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.เวชการุณย์รัศมิ์","13.861262","100.857929","MTL เลียบวารี","MOTORLANCE","","","เวรบ่าย","","",""],["จุดคู้คลองสิบ ซอย 14","13.902193","100.810840","MTL เลียบวารี","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.ราชพิพัฒน์","13.731018","100.367092","MTL ราชพิพัฒน์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสวนบางแคภิรมย์","13.714000","100.407000","MTL ราชพิพัฒน์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง","13.729900","100.778200","MTL นคราภิบาล","MOTORLANCE","","","เวรบ่าย","","",""],["ฐานเรือ HYDROLANCE รพ.ตากสิน","13.730736","100.508590","รพ.ตากสิน","HYDROLANCE","","","","สะพานสมเด็จพระปิ่นเกล้า","สะพานสมเด็จพระเจ้าตากสิน",""],["ฐานเรือ HYDROLANCE รพ.เจริญกรุงประชารักษ์","13.694784","100.494655","รพ.เจริญกรุงประชารักษ์","HYDROLANCE","","090-963-1448","","สะพานสมเด็จพระเจ้าตากสิน","สะพานพระราม 9",""]]};
+const FALLBACK = CFG.fallback || {"settings":[["แสดงแท็บ","ใช่"],["ชื่อแท็บ","ลอยกระทง 24 พ.ย."],["บรรทัดบน","งานลอยกระทง · วันอังคารที่ 24 พฤศจิกายน 2569"],["หัวข้อ","ศูนย์เอราวัณจัดรถพยาบาลเข้า standby ตามจุดจอดดังนี้"],["ธีม","ลอยกระทง"]],"rows":[["จุดจอดวัดวิมุต (วัดวิมุตยาราม)","13.788000","100.504000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","090-599-9896","","","",""],["จุดจอดจรัญสนิทวงศ์ (สะพานพระปกเกล้า)","13.739500","100.498500","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","063-459-3322","","","",""],["จุดจอดบางซื่อ (สน.ดอนเมือง)","13.917000","100.596000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","097-073-3214","","","",""],["จุดจอดดินแดง (วัดเสมียนนารี)","13.825500","100.555000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","085-853-6089","","","",""],["จุดจอดลาดพร้าว (สำนักงานเขตลาดพร้าว)","13.803651","100.607395","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","091-060-2701","","","",""],["จุดจอดบึงกุ่ม (สำนักงานเขตบึงกุ่ม)","13.785800","100.668000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","091-076-1554","","","",""],["จุดจอดศบฉ. (ถนนทรงวาด)","13.739300","100.508000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","092-980-3919","","","",""],["จุดจอดอุโมงค์พระลาน (วัดภูเขาทอง)","13.753800","100.506600","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","093-435-5155","","","",""],["ป้อมมหากาฬ","13.755600","100.505000","รพ.เวชการุณย์รัศมิ์","ALS","","080-941-6259","","","",""],["ป้อมพระสุเมรุ (สวนสันติชัยปราการ)","13.763800","100.495500","รพ.สิรินธร","ALS","","083-156-1669","","","",""],["งานลอยกระทง สะพานพระราม 8","13.770300","100.500000","รพ.กลาง","ALS","","090-225-5934","","","",""],["สวนสาธารณะเฉลิมพระเกียรติ 6 รอบพระชนมพรรษา (สะพานพระราม 9)","13.684000","100.515000","รพ.เจริญกรุงประชารักษ์","ALS","","065-636-6451","","","",""],["คลองโอ่งอ่าง (งานดิวาลี ลิตเติ้ลอินเดีย)","13.745000","100.500500","รพ.หลวงพ่อทวีศักดิ์ฯ","ALS","","081-619-1081","","","",""],["จุดรพ.กลาง","13.747176","100.509348","MTL วรจักร","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.บุษราคัม","13.889737","100.657197","MTL วรจักร","MOTORLANCE","","","เวรบ่าย","","",""],["จุดตลาดพลู","13.722506","100.478384","MTL ตากสิน","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.มิตรประชา","13.712246","100.431919","MTL ตากสิน","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสดพ.ทุ่งครุ","13.619149","100.510524","MTL เจริญกรุง","MOTORLANCE","","","เวรบ่าย","","",""],["จุดไบเทค บางนา","13.669622","100.610154","MTL บางนา กทม.","MOTORLANCE","","","เวรบ่าย ถึง 21.00 น.","","",""],["จุดรพ.รัตนประชารักษ์","13.910005","100.752990","MTL รัตนประชารักษ์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.เวชการุณย์รัศมิ์","13.861262","100.857929","MTL เลียบวารี","MOTORLANCE","","","เวรบ่าย","","",""],["จุดคู้คลองสิบ ซอย 14","13.902193","100.810840","MTL เลียบวารี","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.ราชพิพัฒน์","13.731018","100.367092","MTL ราชพิพัฒน์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสวนบางแคภิรมย์","13.714000","100.407000","MTL ราชพิพัฒน์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง","13.729900","100.778200","MTL นคราภิบาล","MOTORLANCE","","","เวรบ่าย","","",""],["ฐานเรือ HYDROLANCE รพ.ตากสิน","13.730736","100.508590","รพ.ตากสิน","HYDROLANCE","","","","สะพานสมเด็จพระปิ่นเกล้า","สะพานสมเด็จพระเจ้าตากสิน",""],["ฐานเรือ HYDROLANCE รพ.เจริญกรุงประชารักษ์","13.694784","100.494655","รพ.เจริญกรุงประชารักษ์","HYDROLANCE","","090-963-1448","","สะพานสมเด็จพระเจ้าตากสิน","สะพานพระราม 9",""]]};
 const LEVEL_DEF = {
   CLS:{name:'รถพยาบาล CLS', color:'#16a34a', icon:'amb'},
   BLS:{name:'รถพยาบาล BLS', color:'#2563eb', icon:'amb'},
@@ -1273,11 +1278,24 @@ function parseCSV(t){
   return rows;
 }
 // แปลงแถวจาก Sheet เป็นหมวด: ระดับมาตรฐานใช้สีประจำ / "อื่นๆ" แยกหมวดตามช่อง "ระบุ" / ลำดับหมวด = ลำดับที่พบใน Sheet
-function buildEvent(settingRows, dataRows){
-  const set={}; settingRows.forEach(r=>{ if(r[0]) set[r[0].trim()]=(r[1]||'').trim(); });
+// จับคู่คอลัมน์จากชื่อหัวตาราง (ลำดับคอลัมน์ใน Sheet จะต่างไปได้) — ไม่พบ lat/long จะถือว่าเรียงตาม COLS
+const COL_RULES=[['level',/ระดับ|level/i],['spec',/ระบุ/],['from',/จากสะพาน/],['to',/ถึงสะพาน/],['name',/ผู้รับผิดชอบ|ชื่อผู้/],
+  ['tel',/เบอร์|โทร|tel|phone/i],['time',/เวลา|เวร|time|shift/i],['latlng',/lat.*(long|lng)|พิกัด/i],['lat',/^\s*(lat|ละติจูด)/i],
+  ['lng',/^\s*(long|lng|lon|ลองจิจูด)/i],['unit',/หน่วย|โรงพยาบาล|unit/i],['note',/หมายเหตุ|note/i],['at',/ที่ตั้ง|จุด|สถานที่|location/i]];
+function colMap(header){
+  const m={};
+  (header||[]).forEach((h,i)=>{ h=String(h||''); const r=COL_RULES.find(([k,re])=>!(k in m)&&re.test(h)); if(r) m[r[0]]=i; });
+  m.ok=('lat' in m && 'lng' in m) || 'latlng' in m;
+  if(!m.ok && !('at' in m)) COLS.forEach((k,i)=>{ if(!(k in m)) m[k]=i; });
+  return m;
+}
+function buildEvent(settingRows, dataRows, header){
+  const set=Object.assign({}, CFG.defaults||{}); settingRows.forEach(r=>{ if(r[0] && (r[1]||'').trim()) set[r[0].trim()]=r[1].trim(); });
+  const M=colMap(header);
   const cats=new Map(), skipped=[]; let otherN=0, hydroN=0;
   dataRows.forEach((r,ri)=>{
-    const o={}; COLS.forEach((k,i)=>o[k]=String(r[i]==null?'':r[i]).trim());
+    const o={}; COLS.forEach(k=>o[k]=(k in M)?String(r[M[k]]==null?'':r[M[k]]).trim():'');
+    if('latlng' in M){ const ll=String(r[M.latlng]||'').split(/[,\s]+/).filter(Boolean); if(!o.lat){o.lat=ll[0]||'';} if(!o.lng){o.lng=ll[1]||'';} }
     if(!o.at && !o.unit && !o.lat && !o.lng) return;            // แถวว่าง
     o.lat=parseFloat(o.lat); o.lng=parseFloat(o.lng);
     if(!(o.lat>5 && o.lat<25 && o.lng>95 && o.lng<110)){ skipped.push(ri+2); return; }
@@ -1295,7 +1313,7 @@ function buildEvent(settingRows, dataRows){
       g.pts.push(o); if(!g.tel && o.tel) g.tel=o.tel; if(!g.note && o.note) g.note=o.note;
     } else c.items.push(o);
   });
-  return {set, cats:[...cats.values()], skipped};
+  return {set, cats:[...cats.values()], skipped, ok:M.ok};
 }
 
 let EVT=null, EVT_SRC='', EVT_AT=null;
@@ -1306,15 +1324,15 @@ const evtReady=(async()=>{
       if(!r.ok) throw new Error('HTTP '+r.status);
       const t=await r.text();
       if(/^\s*</.test(t)) throw new Error('ไม่ใช่ CSV');
-      return parseCSV(t).slice(1);                                // ตัดแถวหัวตาราง
+      return parseCSV(t);
     };
-    const [s,d]=await Promise.all([get('ตั้งค่า'), get('จุดจอด')]);
-    const e=buildEvent(s,d);
-    if(!('ชื่อแท็บ' in e.set)) throw new Error('ไม่พบแท็บตั้งค่า');   // เช่น IMPORTRANGE ยังไม่ได้กดอนุญาต
+    const [s,d]=await Promise.all([get(SHEET_TABS.settings).catch(()=>[]), get(SHEET_TABS.data)]);
+    const e=buildEvent(s.slice(1), d.slice(1), d[0]);
+    if(!e.ok) throw new Error('ไม่พบคอลัมน์ lat/long');   // เช่น IMPORTRANGE ยังไม่ได้กดอนุญาต (#REF!)
     EVT=e; EVT_SRC='sheet';
   }catch(err){
     console.warn('โหลด Google Sheet ไม่ได้ ใช้ข้อมูลสำรอง:', err);
-    EVT=buildEvent(FALLBACK.settings, FALLBACK.rows); EVT_SRC='fallback';
+    EVT=buildEvent(FALLBACK.settings, FALLBACK.rows, null); EVT_SRC='fallback';
   }
   EVT_AT=new Date();
   applySettings();
@@ -1322,7 +1340,7 @@ const evtReady=(async()=>{
 function applySettings(){
   const s=EVT.set, tab=document.getElementById('tabLoy');
   if(s['ชื่อแท็บ']) tab.textContent=s['ชื่อแท็บ'];
-  const show=(s['แสดงแท็บ']||'ใช่')!=='ไม่';
+  const show=ONLY_STANDBY || (s['แสดงแท็บ']||'ใช่')!=='ไม่';
   tab.hidden=!show;
   document.getElementById('loyEyebrow').textContent=s['บรรทัดบน']||'';
   document.getElementById('loyTitle').innerHTML=esc(s['หัวข้อ']||'จุด standby การแพทย์ฉุกเฉิน').replace(/standby/i,'<em>$&</em>');
@@ -1389,7 +1407,7 @@ function addBoat(c,h,n,ul,usedBridges){
 function buildLoy(){
   const chips=document.getElementById('loyChips'), panel=document.getElementById('loyPanel'), src=document.getElementById('loySrc');
   const hhmm=EVT_AT.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-  let msg=EVT_SRC==='sheet' ? 'ข้อมูลจาก Google Sheet · อัปเดตเมื่อ '+hhmm+' น.' : 'แสดงข้อมูลสำรองที่บันทึกไว้ในเว็บ เพราะโหลด Google Sheet ไม่ได้';
+  let msg=EVT_SRC==='sheet' ? 'ข้อมูลจาก Google Sheet · อัปเดตเมื่อ '+hhmm+' น.' : FALLBACK.rows.length ? 'แสดงข้อมูลสำรองที่บันทึกไว้ในเว็บ เพราะโหลด Google Sheet ไม่ได้' : 'ยังโหลดข้อมูลจาก Google Sheet ไม่ได้ ลองรีเฟรชหน้าอีกครั้ง';
   if(EVT.skipped.length) msg+=' · ข้ามแถวที่ '+EVT.skipped.join(', ')+' ใน Sheet (พิกัดไม่ถูกต้อง)';
   src.textContent=msg; src.classList.toggle('warn', EVT_SRC!=='sheet' || EVT.skipped.length>0);
   chips.innerHTML='<button type="button" class="loy-chip all" data-filter="all" aria-pressed="true"><b>✓</b>ทั้งหมด</button>';
@@ -1473,7 +1491,8 @@ document.getElementById('tabMap').onclick=()=>showView('map');
 document.getElementById('tabList').onclick=()=>showView('list');
 document.getElementById('tabLoy').onclick=()=>showView('loy');
 if(location.hash==='#hospitals')showView('list');
-if(location.hash==='#loykrathong'||window.START_VIEW==='loy')showView('loy');
+if(ONLY_STANDBY){document.body.classList.add('only-standby');VIEWS.loy[2]='';}
+if(ONLY_STANDBY||location.hash==='#loykrathong'||window.START_VIEW==='loy')showView('loy');
 })();
 </script>
 
