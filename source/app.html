@@ -232,6 +232,20 @@ a.loy-tel{font-weight:600}
 .loy-n.mtl{background:var(--loy-mtl);box-shadow:0 0 0 3px rgba(240,138,18,.2)}
 @media (max-width:900px){.loy-main .mapbox{position:relative;top:0;height:68vh}}
 @media (max-width:600px){.loy-hero{padding:18px 16px 30px}.loy-hero .inner{max-width:100%;padding-right:44px}.loy-hero .moon{width:38px;height:38px;right:14px;top:14px;box-shadow:0 0 0 8px rgba(255,211,107,.14),0 0 30px 6px rgba(255,211,107,.45)}.loy-hero .kt{right:12px;width:44px}}
+/* แท็บงานพิเศษจาก Google Sheet: สีของแต่ละหมวดมาทาง --c */
+.tab[hidden]{display:none}
+.loy-hero.plain .moon,.loy-hero.plain .kt{display:none}
+.loy-chip b{background:var(--c,var(--loy-amb))}
+.loy-ico{border-color:var(--c,var(--loy-amb));box-shadow:0 0 0 4px color-mix(in srgb,var(--c,#e23d4b) 25%,transparent),0 3px 8px rgba(0,0,0,.3)}
+.loy-ico span{background:var(--c,var(--loy-amb))}
+.loy-n{background:var(--c,var(--loy-amb));box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#e23d4b) 20%,transparent)}
+.loy-sec-h{background:linear-gradient(110deg,color-mix(in srgb,var(--c,#e23d4b) 78%,#000),var(--c,#e23d4b))}
+.loy-note{background:var(--c,var(--loy-mtl))}
+.loy-pt:hover{border-color:var(--c,var(--loy-mtl))}
+.loy-src{margin:0;padding:9px 16px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.loy-src.warn{color:#9a3412;background:#fff7ed}
+.loy-empty{margin:0;color:var(--muted)}
+#loyRiver[hidden]{display:none}
 @media (max-width:900px){
   .dir{grid-template-columns:1fr}
   .hosps{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
@@ -263,39 +277,24 @@ a.loy-tel{font-weight:600}
   </div>
 
   <div id="viewLoy" role="tabpanel" aria-labelledby="tabLoy" hidden>
-    <div class="loy-hero">
+    <div class="loy-hero" id="loyHero">
       <span class="moon" aria-hidden="true"></span>
       <svg class="waves" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q25 4 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 V26 H0Z" fill="#7dd3fc"/><path d="M0 19 Q25 11 50 19 T100 19 T150 19 T200 19 T250 19 T300 19 T350 19 T400 19 V26 H0Z" fill="#38bdf8" opacity=".7"/></svg>
       <svg class="kt" viewBox="0 0 58 44" aria-hidden="true"><path d="M29 4v14" stroke="#ffd36b" stroke-width="2"/><ellipse cx="29" cy="4" rx="2.5" ry="3.5" fill="#ffb703"/><path d="M14 30 Q20 12 29 18 Q38 12 44 30Z" fill="#f472b6"/><path d="M20 30 Q24 18 29 22 Q34 18 38 30Z" fill="#fbcfe8"/><path d="M6 30 h46 l-5 8 H11Z" fill="#22c55e"/><path d="M6 30 h46" stroke="#15803d" stroke-width="2"/></svg>
       <div class="inner">
-        <span class="eyebrow">งานลอยกระทง · วันอังคารที่ 24 พฤศจิกายน 2569</span>
-        <h2 class="loy-title">ศูนย์เอราวัณจัดรถพยาบาลเข้า <em>standby</em> ตามจุดจอดดังนี้</h2>
-        <div class="loy-chips" role="group" aria-label="กรองตามประเภท"><button type="button" class="loy-chip all" data-filter="all" aria-pressed="true"><b>✓</b>ทั้งหมด</button><button type="button" class="loy-chip amb" data-filter="amb" aria-pressed="false"><b data-count="amb">8</b>จุดรถพยาบาล standby ศูนย์เอราวัณ</button><button type="button" class="loy-chip als" data-filter="als" aria-pressed="false"><b data-count="als">5</b>รถ ALS โรงพยาบาล</button><button type="button" class="loy-chip mtl" data-filter="mtl" aria-pressed="false"><b data-count="mtl">8</b>ทีม Motorlance</button><button type="button" class="loy-chip hydro" data-filter="hydro" aria-pressed="false"><b>2</b>HYDROLANCE</button></div>
+        <span class="eyebrow" id="loyEyebrow"></span>
+        <h2 class="loy-title" id="loyTitle"></h2>
+        <div class="loy-chips" id="loyChips" role="group" aria-label="กรองตามประเภท"></div>
         <p class="loy-hint">กดป้ายด้านบนเพื่อดูเฉพาะประเภทนั้น · กดซ้ำเพื่อดูทั้งหมด</p>
       </div>
     </div>
     <div class="main loy-main">
       <div class="mapbox">
-        <div id="loyMap" role="application" aria-label="แผนที่กรุงเทพมหานคร จุด standby งานลอยกระทง"></div>
+        <div id="loyMap" role="application" aria-label="แผนที่กรุงเทพมหานคร จุด standby การแพทย์ฉุกเฉิน"></div>
         <div class="toolbar"><span class="seg" role="group" aria-label="พื้นหลังแผนที่"><button class="btn" data-base="sat" aria-pressed="true" type="button">ดาวเทียม</button><button class="btn" data-base="street" aria-pressed="false" type="button">แผนที่ถนน</button></span><button class="btn" id="loyFit" type="button">ดูทุกจุด</button><button class="btn" id="loyRiver" type="button">ซูมแม่น้ำเจ้าพระยา</button><button class="btn" id="loyOld" type="button">ซูมโซนเกาะรัตนโกสินทร์</button></div>
       </div>
-      <aside class="panel loy-panel">
-        <section data-kind="amb">
-          <div class="loy-sec-h amb"><span>รถพยาบาล standby ศูนย์เอราวัณ</span><small><b data-count="amb">–</b> จุด</small></div>
-          <ul class="loy-list" id="loyList"></ul>
-        </section>
-        <section data-kind="als">
-          <div class="loy-sec-h als"><span>รถ ALS โรงพยาบาล ประจำจุดงาน</span><small><b data-count="als">–</b> คัน</small></div>
-          <ul class="loy-list" id="loyListAls"></ul>
-        </section>
-        <section data-kind="hydro">
-          <div class="loy-sec-h hydro"><span>HYDROLANCE เรือการแพทย์ฉุกเฉิน</span><small><b>2</b> เขตลำน้ำ</small></div>
-          <ul class="loy-list" id="loyListHydro"></ul>
-        </section>
-        <section data-kind="mtl">
-          <div class="loy-sec-h mtl"><span>Motorlance เวรบ่าย</span><small><b data-count="mtl">–</b> ทีม · <b data-count="mtlpts">–</b> จุด</small></div>
-          <ul class="loy-list" id="loyListMtl"></ul>
-        </section>
+      <aside class="panel loy-panel" id="loyPanel">
+        <p class="loy-src" id="loySrc">กำลังโหลดข้อมูล…</p>
       </aside>
     </div>
   </div>
@@ -545,73 +544,204 @@ function renderDetail(){
   const b=L.latLngBounds(t.points.map(p=>[p.lat,p.lng]));
   t.points.length>1?mini.fitBounds(b.pad(.25),{maxZoom:14}):mini.setView(b.getCenter(),14);
 }
-// ---------- Loy Krathong standby view
-// tel: เบอร์โทรของรถแต่ละคัน — ใส่ระหว่าง '' เช่น tel:'081-234-5678' เว้นว่างไว้จะขึ้น "รอข้อมูลเบอร์โทร"
-const LOY = {
-  amb: [
-    {name:'จุดจอดวัดวิมุต', at:'วัดวิมุตยาราม', lat:13.7880, lng:100.5040, tel:'090-599-9896'},
-    {name:'จุดจอดจรัญสนิทวงศ์', at:'สะพานพระปกเกล้า', lat:13.7395, lng:100.4985, tel:'063-459-3322'},
-    {name:'จุดจอดบางซื่อ', at:'สน.ดอนเมือง', lat:13.9170, lng:100.5960, tel:'097-073-3214'},
-    {name:'จุดจอดดินแดง', at:'วัดเสมียนนารี', lat:13.8255, lng:100.5550, tel:'085-853-6089'},
-    {name:'จุดจอดลาดพร้าว', at:'สำนักงานเขตลาดพร้าว', lat:13.803651252328965, lng:100.60739469538208, tel:'091-060-2701'},
-    {name:'จุดจอดบึงกุ่ม', at:'สำนักงานเขตบึงกุ่ม', lat:13.7858, lng:100.6680, tel:'091-076-1554'},
-    {name:'จุดจอดศบฉ.', at:'ถนนทรงวาด', lat:13.7393, lng:100.5080, tel:'092-980-3919'},
-    {name:'จุดจอดอุโมงค์พระลาน', at:'วัดภูเขาทอง', lat:13.7538, lng:100.5066, tel:'093-435-5155'}
-  ],
-  // Motorlance ที่ available เวรบ่ายวันลอยกระทง: 1 ทีม อาจประจำได้หลายจุด
-  mtl: [
-    {name:'MTL วรจักร', tel:'', pts:[{at:'จุดรพ.กลาง', lat:13.74717627219551, lng:100.5093483091106},{at:'จุดรพ.บุษราคัม', lat:13.889737219263488, lng:100.65719722606933}]},
-    {name:'MTL ตากสิน', tel:'', pts:[{at:'จุดตลาดพลู', lat:13.722506025609492, lng:100.47838426839537},{at:'จุดรพ.มิตรประชา', lat:13.712245855507414, lng:100.43191893955947}]},
-    {name:'MTL เจริญกรุง', tel:'', pts:[{at:'จุดสดพ.ทุ่งครุ', lat:13.619148811715029, lng:100.51052372421509}]},
-    {name:'MTL บางนา กทม.', note:'ถึง 21.00 น.', tel:'', pts:[{at:'จุดไบเทค บางนา', lat:13.669621685771066, lng:100.6101542953801}]},
-    {name:'MTL รัตนประชารักษ์', tel:'', pts:[{at:'จุดรพ.รัตนประชารักษ์', lat:13.91000512810429, lng:100.75298972421947}]},
-    {name:'MTL เลียบวารี', tel:'', pts:[{at:'จุดรพ.เวชการุณย์รัศมิ์', lat:13.86126162922206, lng:100.85792925681827},{at:'จุดคู้คลองสิบ ซอย 14', lat:13.902193216902171, lng:100.81084033922498}]},
-    {name:'MTL ราชพิพัฒน์', tel:'', pts:[{at:'จุดรพ.ราชพิพัฒน์', lat:13.73101781992869, lng:100.3670922242168},{at:'จุดสวนบางแคภิรมย์', lat:13.7140, lng:100.4070}]},
-    {name:'MTL นคราภิบาล', tel:'', pts:[{at:'จุดสถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง', lat:13.7299, lng:100.7782}]}
-  ],
-  // รถ ALS ของโรงพยาบาล ประจำจุดจัดงาน (name = จุดงาน, at = หน่วย)
-  als: [
-    {name:'ป้อมมหากาฬ', at:'รถ ALS รพ.เวชการุณย์รัศมิ์', lat:13.7556, lng:100.5050, tel:'080-941-6259'},
-    {name:'ป้อมพระสุเมรุ (สวนสันติชัยปราการ)', at:'รถ ALS รพ.สิรินธร', lat:13.7638, lng:100.4955, tel:'083-156-1669'},
-    {name:'งานลอยกระทง สะพานพระราม 8', at:'รถ ALS รพ.กลาง', lat:13.7703, lng:100.5000, tel:'090-225-5934'},
-    {name:'สวนสาธารณะเฉลิมพระเกียรติ 6 รอบพระชนมพรรษา (สะพานพระราม 9)', at:'รถ ALS รพ.เจริญกรุงประชารักษ์', lat:13.6840, lng:100.5150, tel:'065-636-6451'},
-    {name:'คลองโอ่งอ่าง (งานดิวาลี ลิตเติ้ลอินเดีย)', at:'รถ ALS รพ.หลวงพ่อทวีศักดิ์ฯ', lat:13.7450, lng:100.5005, tel:'081-619-1081'}
-  ]
+// ---------- แท็บงานพิเศษ (standby) — ข้อมูลจาก Google Sheet
+// admin แก้ไฟล์ admin (ส่วนตัว) → ไฟล์สาธารณะดึงเฉพาะคอลัมน์ที่แสดงบนเว็บด้วย IMPORTRANGE → เว็บอ่านไฟล์สาธารณะ
+const SHEET_ID = '14doU0cev9ovig3T4k9Re6uGESLsCrXxYv2LWLSXIIqs';
+const sheetUrl = s => 'https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(s)+'&t='+Math.floor(Date.now()/60000);
+// ลำดับคอลัมน์ของไฟล์สาธารณะ (ไฟล์ admin มีคอลัมน์ชื่อผู้รับผิดชอบเพิ่ม ซึ่งไม่ถูกส่งมา)
+const COLS = ['at','lat','lng','unit','level','spec','tel','time','from','to','note'];
+// ข้อมูลสำรอง ใช้เมื่อโหลด Google Sheet ไม่ได้ (สำเนางานลอยกระทง 2569)
+const FALLBACK = {"settings":[["แสดงแท็บ","ใช่"],["ชื่อแท็บ","ลอยกระทง 24 พ.ย."],["บรรทัดบน","งานลอยกระทง · วันอังคารที่ 24 พฤศจิกายน 2569"],["หัวข้อ","ศูนย์เอราวัณจัดรถพยาบาลเข้า standby ตามจุดจอดดังนี้"],["ธีม","ลอยกระทง"]],"rows":[["จุดจอดวัดวิมุต (วัดวิมุตยาราม)","13.788000","100.504000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","090-599-9896","","","",""],["จุดจอดจรัญสนิทวงศ์ (สะพานพระปกเกล้า)","13.739500","100.498500","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","063-459-3322","","","",""],["จุดจอดบางซื่อ (สน.ดอนเมือง)","13.917000","100.596000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","097-073-3214","","","",""],["จุดจอดดินแดง (วัดเสมียนนารี)","13.825500","100.555000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","085-853-6089","","","",""],["จุดจอดลาดพร้าว (สำนักงานเขตลาดพร้าว)","13.803651","100.607395","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","091-060-2701","","","",""],["จุดจอดบึงกุ่ม (สำนักงานเขตบึงกุ่ม)","13.785800","100.668000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","091-076-1554","","","",""],["จุดจอดศบฉ. (ถนนทรงวาด)","13.739300","100.508000","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","092-980-3919","","","",""],["จุดจอดอุโมงค์พระลาน (วัดภูเขาทอง)","13.753800","100.506600","ศูนย์เอราวัณ","อื่นๆ","รถพยาบาล standby ศูนย์เอราวัณ","093-435-5155","","","",""],["ป้อมมหากาฬ","13.755600","100.505000","รพ.เวชการุณย์รัศมิ์","ALS","","080-941-6259","","","",""],["ป้อมพระสุเมรุ (สวนสันติชัยปราการ)","13.763800","100.495500","รพ.สิรินธร","ALS","","083-156-1669","","","",""],["งานลอยกระทง สะพานพระราม 8","13.770300","100.500000","รพ.กลาง","ALS","","090-225-5934","","","",""],["สวนสาธารณะเฉลิมพระเกียรติ 6 รอบพระชนมพรรษา (สะพานพระราม 9)","13.684000","100.515000","รพ.เจริญกรุงประชารักษ์","ALS","","065-636-6451","","","",""],["คลองโอ่งอ่าง (งานดิวาลี ลิตเติ้ลอินเดีย)","13.745000","100.500500","รพ.หลวงพ่อทวีศักดิ์ฯ","ALS","","081-619-1081","","","",""],["จุดรพ.กลาง","13.747176","100.509348","MTL วรจักร","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.บุษราคัม","13.889737","100.657197","MTL วรจักร","MOTORLANCE","","","เวรบ่าย","","",""],["จุดตลาดพลู","13.722506","100.478384","MTL ตากสิน","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.มิตรประชา","13.712246","100.431919","MTL ตากสิน","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสดพ.ทุ่งครุ","13.619149","100.510524","MTL เจริญกรุง","MOTORLANCE","","","เวรบ่าย","","",""],["จุดไบเทค บางนา","13.669622","100.610154","MTL บางนา กทม.","MOTORLANCE","","","เวรบ่าย ถึง 21.00 น.","","",""],["จุดรพ.รัตนประชารักษ์","13.910005","100.752990","MTL รัตนประชารักษ์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.เวชการุณย์รัศมิ์","13.861262","100.857929","MTL เลียบวารี","MOTORLANCE","","","เวรบ่าย","","",""],["จุดคู้คลองสิบ ซอย 14","13.902193","100.810840","MTL เลียบวารี","MOTORLANCE","","","เวรบ่าย","","",""],["จุดรพ.ราชพิพัฒน์","13.731018","100.367092","MTL ราชพิพัฒน์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสวนบางแคภิรมย์","13.714000","100.407000","MTL ราชพิพัฒน์","MOTORLANCE","","","เวรบ่าย","","",""],["จุดสถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง","13.729900","100.778200","MTL นคราภิบาล","MOTORLANCE","","","เวรบ่าย","","",""],["ฐานเรือ HYDROLANCE รพ.ตากสิน","13.730736","100.508590","รพ.ตากสิน","HYDROLANCE","","","","สะพานสมเด็จพระปิ่นเกล้า","สะพานสมเด็จพระเจ้าตากสิน",""],["ฐานเรือ HYDROLANCE รพ.เจริญกรุงประชารักษ์","13.694784","100.494655","รพ.เจริญกรุงประชารักษ์","HYDROLANCE","","090-963-1448","","สะพานสมเด็จพระเจ้าตากสิน","สะพานพระราม 9",""]]};
+const LEVEL_DEF = {
+  CLS:{name:'รถพยาบาล CLS', color:'#16a34a', icon:'amb'},
+  BLS:{name:'รถพยาบาล BLS', color:'#2563eb', icon:'amb'},
+  ALS:{name:'รถพยาบาล ALS', color:'#6d4fd8', icon:'amb'},
+  MOTORLANCE:{name:'ทีม Motorlance', color:'#f08a12', icon:'mtl', group:true},
+  HYDROLANCE:{name:'HYDROLANCE', color:'#0ea5e9', icon:'boat'}
 };
-const LOY_KIND = {
-  amb:{list:'loyList', tag:'รถพยาบาล standby ศูนย์เอราวัณ', color:'--loy-amb', z:500, sub:p=>'ที่ '+p.at},
-  als:{list:'loyListAls', tag:'รถ ALS โรงพยาบาล', color:'--loy-als', z:550, sub:p=>p.at},
-  mtl:{list:'loyListMtl', tag:'Motorlance เวรบ่าย', color:'--loy-mtl', z:600, sub:p=>'ที่ '+p.at}
-};
+const OTHER_COLORS = ['#e23d4b','#db2777','#92400e','#475569','#0f766e'];
+const HYDRO_COLORS = ['#0ea5e9','#14b8a6','#6366f1','#0284c7','#0891b2'];
 // แม่น้ำเจ้าพระยา: เส้นกึ่งกลางลำน้ำ ได้จากแนวเขตปกครองที่ลากตามกลางแม่น้ำ (เหนือ→ใต้)
 const RIVER = [[13.81314,100.51523],[13.81303,100.5154],[13.81291,100.51555],[13.81268,100.51582],[13.81233,100.5161],[13.81198,100.51633],[13.81093,100.51681],[13.81018,100.51711],[13.80991,100.51721],[13.80939,100.51734],[13.80916,100.51739],[13.80874,100.51746],[13.80847,100.51748],[13.80749,100.51756],[13.80672,100.5176],[13.80583,100.51766],[13.80496,100.51765],[13.80462,100.51762],[13.80398,100.51754],[13.80375,100.51751],[13.80291,100.51731],[13.80205,100.51705],[13.80122,100.51677],[13.80068,100.51658],[13.8005,100.51653],[13.80033,100.51649],[13.8003,100.51669],[13.79922,100.51622],[13.79822,100.51584],[13.79713,100.51528],[13.79557,100.51412],[13.79336,100.51225],[13.79121,100.51037],[13.78925,100.50839],[13.78917,100.50831],[13.78883,100.50797],[13.78638,100.50587],[13.78632,100.50582],[13.78623,100.50575],[13.78587,100.50544],[13.78373,100.50384],[13.78117,100.50257],[13.78104,100.50252],[13.78097,100.50249],[13.7753,100.50009],[13.77291,100.49904],[13.77139,100.49838],[13.76885,100.49723],[13.76824,100.49696],[13.76567,100.49493],[13.76481,100.49407],[13.76403,100.4933],[13.76191,100.491],[13.76183,100.49091],[13.7616,100.49072],[13.76147,100.49062],[13.76134,100.49053],[13.76121,100.49043],[13.76108,100.49033],[13.76095,100.49024],[13.76082,100.49015],[13.76069,100.49006],[13.76055,100.48997],[13.76042,100.48988],[13.76028,100.4898],[13.76012,100.48969],[13.76001,100.48963],[13.75987,100.48955],[13.75969,100.48944],[13.75959,100.48939],[13.75945,100.48931],[13.75931,100.48924],[13.75917,100.48916],[13.75903,100.48909],[13.75888,100.48902],[13.75874,100.48895],[13.75859,100.48889],[13.75845,100.48882],[13.7583,100.48876],[13.75815,100.48869],[13.758,100.48863],[13.75785,100.48858],[13.75771,100.48852],[13.75755,100.48846],[13.7574,100.48841],[13.75725,100.48836],[13.7571,100.48831],[13.75695,100.48826],[13.7568,100.48821],[13.75664,100.48817],[13.75649,100.48813],[13.75633,100.48808],[13.75618,100.48804],[13.75603,100.48801],[13.75587,100.48797],[13.75571,100.48794],[13.75556,100.4879],[13.7554,100.48787],[13.75524,100.48784],[13.75509,100.48782],[13.75493,100.48779],[13.75477,100.48777],[13.75461,100.48775],[13.75446,100.48773],[13.7543,100.48771],[13.75414,100.48769],[13.75398,100.48768],[13.75382,100.48766],[13.75366,100.48765],[13.7535,100.48764],[13.75335,100.48764],[13.75319,100.48763],[13.75303,100.48763],[13.75287,100.48762],[13.75271,100.48763],[13.75255,100.48763],[13.75239,100.48763],[13.75223,100.48764],[13.75207,100.48764],[13.75191,100.48765],[13.75175,100.48766],[13.7516,100.48767],[13.75144,100.48769],[13.75128,100.4877],[13.75112,100.48772],[13.75096,100.48774],[13.75081,100.48776],[13.75065,100.48779],[13.75049,100.48781],[13.75033,100.48784],[13.75018,100.48787],[13.75002,100.4879],[13.74986,100.48793],[13.74971,100.48796],[13.74955,100.488],[13.7494,100.48804],[13.74924,100.48808],[13.74909,100.48812],[13.74894,100.48816],[13.74878,100.4882],[13.74863,100.48825],[13.74848,100.4883],[13.74833,100.48835],[13.74824,100.48838],[13.74812,100.48842],[13.74803,100.48845],[13.74788,100.48851],[13.74773,100.48856],[13.74758,100.48862],[13.74743,100.48868],[13.74728,100.48874],[13.74714,100.48881],[13.74699,100.48887],[13.74685,100.48894],[13.7467,100.48901],[13.74656,100.48908],[13.74642,100.48915],[13.74627,100.48922],[13.74613,100.4893],[13.74599,100.48937],[13.74585,100.48945],[13.74571,100.48953],[13.74558,100.48961],[13.74544,100.48969],[13.7453,100.48978],[13.74517,100.48986],[13.74503,100.48995],[13.7449,100.49004],[13.74477,100.49013],[13.74464,100.49022],[13.74451,100.49032],[13.74438,100.49041],[13.74425,100.49051],[13.74412,100.4906],[13.744,100.4907],[13.74387,100.4908],[13.74375,100.49091],[13.74362,100.49101],[13.7435,100.49111],[13.74338,100.49122],[13.74326,100.49133],[13.74255,100.49188],[13.74232,100.49205],[13.74176,100.49248],[13.74085,100.49372],[13.74079,100.49381],[13.74067,100.49396],[13.73996,100.49577],[13.73929,100.4976],[13.73909,100.49815],[13.73896,100.49873],[13.7387,100.49992],[13.73867,100.50006],[13.73812,100.50253],[13.73776,100.50404],[13.73772,100.50421],[13.7377,100.50431],[13.73751,100.50509],[13.73746,100.5053],[13.73742,100.50545],[13.73737,100.50561],[13.73732,100.50577],[13.73727,100.50592],[13.73722,100.50607],[13.73717,100.50623],[13.73711,100.50638],[13.73708,100.50646],[13.73705,100.50653],[13.73699,100.50668],[13.73692,100.50683],[13.73686,100.50698],[13.73679,100.50712],[13.73672,100.50727],[13.73664,100.50741],[13.73657,100.50756],[13.73649,100.5077],[13.73641,100.50784],[13.73632,100.50798],[13.73624,100.50812],[13.73615,100.50825],[13.73606,100.50839],[13.73597,100.50852],[13.73588,100.50865],[13.73578,100.50878],[13.73569,100.50891],[13.73559,100.50904],[13.73549,100.50917],[13.73538,100.50929],[13.73528,100.50941],[13.73517,100.50953],[13.73506,100.50965],[13.73495,100.50977],[13.73484,100.50988],[13.73473,100.51],[13.73464,100.51008],[13.73458,100.51014],[13.73449,100.51022],[13.73317,100.51096],[13.73121,100.51187],[13.73066,100.51204],[13.73023,100.51215],[13.72981,100.51225],[13.72944,100.51234],[13.72897,100.51246],[13.72836,100.51254],[13.72738,100.51268],[13.72665,100.51275],[13.72571,100.51276],[13.72429,100.51285],[13.72031,100.51247],[13.71991,100.51236],[13.71942,100.51218],[13.71933,100.51215],[13.71826,100.51185],[13.71738,100.51139],[13.71702,100.5112],[13.71688,100.51112],[13.71517,100.51021],[13.7134,100.509],[13.71231,100.50819],[13.71196,100.50794],[13.71153,100.50761],[13.7103,100.50639],[13.70824,100.50414],[13.70638,100.50123],[13.70512,100.49874],[13.70509,100.49867],[13.70482,100.49815],[13.70304,100.49496],[13.70176,100.4932],[13.70086,100.49231],[13.70058,100.49203],[13.69922,100.49101],[13.69776,100.49029],[13.69629,100.48995],[13.69496,100.49004],[13.69484,100.49005],[13.69462,100.49011],[13.6934,100.49046],[13.69193,100.49144],[13.69041,100.49271],[13.68937,100.49408],[13.68842,100.49562],[13.68778,100.49692],[13.687,100.49928],[13.68681,100.50014],[13.68598,100.504],[13.68576,100.50603],[13.68574,100.50623],[13.6856,100.50746],[13.68514,100.5107],[13.68447,100.51318],[13.68323,100.51602],[13.68278,100.51679],[13.68245,100.51736],[13.68171,100.51867],[13.68021,100.52082],[13.67841,100.52279]];
-const HYDRO = {
-  bridges:[
-    {name:'สะพานสมเด็จพระปิ่นเกล้า', i:52},
-    {name:'สะพานสมเด็จพระเจ้าตากสิน', i:252},
-    {name:'สะพานพระราม 9', i:292, dir:'left'}
-  ],
-  zones:[
-    {name:'HYDROLANCE รพ.ตากสิน', tel:'', from:0, to:1, color:'--hydro-a', base:{lat:13.730736042473758,lng:100.50859015120231}},
-    {name:'HYDROLANCE รพ.เจริญกรุงประชารักษ์', tel:'090-963-1448', from:1, to:2, color:'--hydro-b', base:{lat:13.694783839408018,lng:100.49465473955917}}
-  ]
-};
-const hydroPath = z => RIVER.slice(HYDRO.bridges[z.from].i, HYDRO.bridges[z.to].i+1);
-const LOY_ALL = () => [...LOY.amb,...LOY.als,...LOY.mtl.flatMap(t=>t.pts)];
+// ชื่อสะพานต้องตรงกับรายการเลือกในไฟล์ admin (คอลัมน์ HYDROLANCE: จากสะพาน / ถึงสะพาน)
+const BRIDGES = [
+  {name:'สะพานสมเด็จพระปิ่นเกล้า', i:52},
+  {name:'สะพานสมเด็จพระเจ้าตากสิน', i:252},
+  {name:'สะพานพระราม 9', i:292, dir:'left'}
+];
 const ICON_AMB = '<svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true"><path d="M3 6h21v15H3z" fill="#fff" stroke="#e23d4b" stroke-width="2"/><path d="M24 10h7l5 6v5H24z" fill="#fff" stroke="#e23d4b" stroke-width="2"/><path d="M27 12h4l3 4h-7z" fill="#90caf9"/><rect x="11.5" y="8.5" width="4" height="10" fill="#e23d4b"/><rect x="8.5" y="11.5" width="10" height="4" fill="#e23d4b"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="#1e88e5"/><circle cx="10" cy="22" r="3.2" fill="#263238" stroke="#fff" stroke-width="1.5"/><circle cx="30" cy="22" r="3.2" fill="#263238" stroke="#fff" stroke-width="1.5"/></svg>';
 const ICON_MTL = '<svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true"><circle cx="9" cy="20" r="5.5" fill="none" stroke="#263238" stroke-width="2.6"/><circle cx="31" cy="20" r="5.5" fill="none" stroke="#263238" stroke-width="2.6"/><path d="M9 20l6-9h9l4 9" fill="none" stroke="#263238" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 12h12l3 5H16z" fill="#f08a12"/><rect x="16" y="5" width="9" height="7" rx="1.5" fill="#fff" stroke="#f08a12" stroke-width="1.6"/><rect x="19.6" y="6" width="1.8" height="5" fill="#e23d4b"/><rect x="18" y="7.6" width="5" height="1.8" fill="#e23d4b"/><path d="M26 11l4-4h3" fill="none" stroke="#263238" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="6" r="1.6" fill="#1e88e5"/></svg>';
 const ICON_BOAT = '<svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true"><path d="M3 17h34l-5 7H8z" fill="var(--hc)"/><path d="M10 9h16l4 8H8z" fill="#fff" stroke="var(--hc)" stroke-width="2"/><rect x="16.2" y="10.5" width="3" height="5.5" fill="#e23d4b"/><rect x="14.9" y="11.8" width="5.6" height="2.9" fill="#e23d4b"/><rect x="22" y="11" width="5" height="4" rx="1" fill="#90caf9"/><path d="M2 26q4-3 8 0t8 0 8 0 8 0 6 0" fill="none" stroke="#38bdf8" stroke-width="1.8"/></svg>';
-const ICON_ALS = ICON_AMB.replace(/#e23d4b/g,'#6d4fd8');
-let loyMap=null; const loyMarkers=[];
-const LOY_G={};  // layer group ต่อประเภท ใช้กรองการแสดงผล
-const telHtml=t=>t?'<a class="loy-tel" href="tel:'+t.replace(/[^0-9+]/g,'')+'">โทร '+t+'</a>':'<span class="loy-tel none">โทร: รอข้อมูลเบอร์โทร</span>';
-const telPop=t=>'<br>'+(t?'โทร <a href="tel:'+t.replace(/[^0-9+]/g,'')+'">'+t+'</a>':'<span style="color:var(--muted)">โทร: รอข้อมูลเบอร์โทร</span>');
-function loyIcon(kind,n){return L.divIcon({className:'',html:'<div class="loy-ico '+kind+'">'+({amb:ICON_AMB,als:ICON_ALS,mtl:ICON_MTL})[kind]+'<span>'+n+'</span></div>',iconSize:[46,34],iconAnchor:[23,17]});}
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const telHref = t => 'tel:'+t.replace(/[^0-9+]/g,'');
+const telHtml = t => t ? '<a class="loy-tel" href="'+telHref(t)+'">โทร '+esc(t)+'</a>' : '<span class="loy-tel none">โทร: รอข้อมูลเบอร์โทร</span>';
+const telPop = t => '<br>'+(t ? 'โทร <a href="'+telHref(t)+'">'+esc(t)+'</a>' : '<span style="color:var(--muted)">โทร: รอข้อมูลเบอร์โทร</span>');
+
+function parseCSV(t){
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+    else f+=c;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+// แปลงแถวจาก Sheet เป็นหมวด: ระดับมาตรฐานใช้สีประจำ / "อื่นๆ" แยกหมวดตามช่อง "ระบุ" / ลำดับหมวด = ลำดับที่พบใน Sheet
+function buildEvent(settingRows, dataRows){
+  const set={}; settingRows.forEach(r=>{ if(r[0]) set[r[0].trim()]=(r[1]||'').trim(); });
+  const cats=new Map(), skipped=[]; let otherN=0, hydroN=0;
+  dataRows.forEach((r,ri)=>{
+    const o={}; COLS.forEach((k,i)=>o[k]=String(r[i]==null?'':r[i]).trim());
+    if(!o.at && !o.unit && !o.lat && !o.lng) return;            // แถวว่าง
+    o.lat=parseFloat(o.lat); o.lng=parseFloat(o.lng);
+    if(!(o.lat>5 && o.lat<25 && o.lng>95 && o.lng<110)){ skipped.push(ri+2); return; }
+    const lv=o.level.toUpperCase().replace(/\s+/g,'');
+    const key=LEVEL_DEF[lv] ? lv : 'X:'+(o.spec||o.level||'อื่นๆ');
+    if(!cats.has(key)){
+      const def=LEVEL_DEF[lv] || {name:key.slice(2), color:OTHER_COLORS[otherN++ % OTHER_COLORS.length], icon:'amb'};
+      cats.set(key, {key, ...def, items:[]});
+    }
+    const c=cats.get(key);
+    if(c.icon==='boat') o.color=HYDRO_COLORS[hydroN++ % HYDRO_COLORS.length];
+    if(c.group){
+      let g=c.items.find(x=>x.unit===o.unit);
+      if(!g){ g={unit:o.unit||o.at, tel:'', note:'', pts:[]}; c.items.push(g); }
+      g.pts.push(o); if(!g.tel && o.tel) g.tel=o.tel; if(!g.note && o.note) g.note=o.note;
+    } else c.items.push(o);
+  });
+  return {set, cats:[...cats.values()], skipped};
+}
+
+let EVT=null, EVT_SRC='', EVT_AT=null;
+const evtReady=(async()=>{
+  try{
+    const get=async s=>{
+      const r=await fetch(sheetUrl(s),{cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const t=await r.text();
+      if(/^\s*</.test(t)) throw new Error('ไม่ใช่ CSV');
+      return parseCSV(t).slice(1);                                // ตัดแถวหัวตาราง
+    };
+    const [s,d]=await Promise.all([get('ตั้งค่า'), get('จุดจอด')]);
+    const e=buildEvent(s,d);
+    if(!('ชื่อแท็บ' in e.set)) throw new Error('ไม่พบแท็บตั้งค่า');   // เช่น IMPORTRANGE ยังไม่ได้กดอนุญาต
+    EVT=e; EVT_SRC='sheet';
+  }catch(err){
+    console.warn('โหลด Google Sheet ไม่ได้ ใช้ข้อมูลสำรอง:', err);
+    EVT=buildEvent(FALLBACK.settings, FALLBACK.rows); EVT_SRC='fallback';
+  }
+  EVT_AT=new Date();
+  applySettings();
+})();
+function applySettings(){
+  const s=EVT.set, tab=document.getElementById('tabLoy');
+  if(s['ชื่อแท็บ']) tab.textContent=s['ชื่อแท็บ'];
+  const show=(s['แสดงแท็บ']||'ใช่')!=='ไม่';
+  tab.hidden=!show;
+  document.getElementById('loyEyebrow').textContent=s['บรรทัดบน']||'';
+  document.getElementById('loyTitle').innerHTML=esc(s['หัวข้อ']||'จุด standby การแพทย์ฉุกเฉิน').replace(/standby/i,'<em>$&</em>');
+  document.getElementById('loyHero').classList.toggle('plain', (s['ธีม']||'')!=='ลอยกระทง');
+  if(!show && !document.getElementById('viewLoy').hidden) showView('map');
+}
+
+let loyMap=null; const LOY_G={};  // layer group ต่อหมวด ใช้กรองการแสดงผล
+function loyIcon(c,n){
+  const svg=c.icon==='mtl' ? ICON_MTL : ICON_AMB.replace(/#e23d4b/g,c.color);
+  return L.divIcon({className:'',html:'<div class="loy-ico" style="--c:'+c.color+'">'+svg+'<span>'+n+'</span></div>',iconSize:[46,34],iconAnchor:[23,17]});
+}
+const gmapsLink=p=>'<br><a href="'+gmaps(p)+'" target="_blank" rel="noopener">นำทางด้วย Google Maps ↗</a>';
+const popHead=(c,title)=>'<div class="pop"><b>'+esc(title)+'</b><span class="tag" style="background:'+c.color+'">'+esc(c.name)+'</span>';
+const flyOpen=(ll,m)=>{loyMap.flyTo(ll,15,{duration:.5});setTimeout(()=>m.openPopup(),550);};
+
+function addPoint(c,p,n,ul){
+  const m=L.marker([p.lat,p.lng],{icon:loyIcon(c,n),title:p.at,zIndexOffset:500})
+    .bindPopup(popHead(c,p.at)+(p.unit?'<br>'+esc(p.unit):'')+(p.time?'<br>เวลา: '+esc(p.time):'')+(p.note?'<br>'+esc(p.note):'')+telPop(p.tel)+gmapsLink(p)+'</div>')
+    .addTo(LOY_G[c.key]);
+  const li=document.createElement('li'); li.className='loy-item';
+  const sub=[p.unit,p.time,p.note].filter(Boolean).map(esc).join(' · ');
+  li.innerHTML='<button type="button" class="loy-row"><span class="loy-n">'+n+'</span><span class="nm">'+esc(p.at)+'</span><span class="at">'+sub+'</span></button>'+telHtml(p.tel);
+  li.firstChild.onclick=()=>flyOpen([p.lat,p.lng],m);
+  ul.appendChild(li);
+}
+function addGroup(c,g,n,ul){
+  const times=[...new Set(g.pts.map(p=>p.time).filter(Boolean))];
+  const li=document.createElement('li'); li.className='loy-team';
+  li.innerHTML='<div class="loy-team-h"><span class="loy-n">'+n+'</span><span class="nm">'+esc(g.unit)+'</span>'+(times.length===1?'<span class="loy-note">'+esc(times[0])+'</span>':'')+'</div><div class="loy-pts"></div>'+telHtml(g.tel);
+  const box=li.querySelector('.loy-pts');
+  g.pts.forEach(p=>{
+    const m=L.marker([p.lat,p.lng],{icon:loyIcon(c,n),title:g.unit+' · '+p.at,zIndexOffset:600})
+      .bindPopup(popHead(c,g.unit)+'<br>ประจำ '+esc(p.at)+(p.time?'<br>เวลา: '+esc(p.time):'')+(p.note?'<br>'+esc(p.note):'')+telPop(g.tel)+gmapsLink(p)+'</div>')
+      .addTo(LOY_G[c.key]);
+    const b=document.createElement('button'); b.type='button'; b.className='loy-pt';
+    b.textContent=p.at+(times.length>1&&p.time?' ('+p.time+')':'');
+    b.onclick=()=>flyOpen([p.lat,p.lng],m);
+    box.appendChild(b);
+  });
+  ul.appendChild(li);
+}
+const bridgeIdx=name=>BRIDGES.findIndex(b=>b.name===name);
+function addBoat(c,h,n,ul,usedBridges){
+  const col=h.color, title=/hydrolance/i.test(h.unit)?h.unit:'HYDROLANCE '+(h.unit||h.at);
+  const fi=bridgeIdx(h.from), ti=bridgeIdx(h.to);
+  const zone=fi>=0&&ti>=0&&fi!==ti ? BRIDGES[Math.min(fi,ti)].name+' → '+BRIDGES[Math.max(fi,ti)].name : '';
+  const html=popHead(c,title)+'<br>เรือการแพทย์ฉุกเฉิน'+(zone?'<br>ดูแลแม่น้ำเจ้าพระยา<br>'+esc(zone):'<br>ฐานเรือ: '+esc(h.at))+(h.time?'<br>เวลา: '+esc(h.time):'')+(h.note?'<br>'+esc(h.note):'')+telPop(h.tel)+gmapsLink(h)+'</div>';
+  let line=null;
+  if(zone){
+    const a=BRIDGES[Math.min(fi,ti)].i, b=BRIDGES[Math.max(fi,ti)].i, path=RIVER.slice(a,b+1);
+    L.polyline(path,{color:'#ffffff',weight:17,opacity:.55,interactive:false,lineCap:'round'}).addTo(LOY_G[c.key]);
+    line=L.polyline(path,{color:col,weight:11,opacity:.9,lineCap:'round'}).bindPopup(html).addTo(LOY_G[c.key]);
+    [fi,ti].forEach(k=>usedBridges.add(k));
+  }
+  const m=L.marker([h.lat,h.lng],{icon:L.divIcon({className:'',html:'<div class="loy-ico" style="--c:'+col+';--hc:'+col+'">'+ICON_BOAT+'</div>',iconSize:[46,34],iconAnchor:[23,17]}),title,zIndexOffset:450})
+    .bindPopup(html).addTo(LOY_G[c.key]);
+  const li=document.createElement('li'); li.className='loy-item';
+  li.innerHTML='<button type="button" class="loy-row"><span class="loy-n hydro" style="--c:'+col+'">⛴</span><span class="nm">'+esc(title)+'</span><span class="at">'+esc(zone||h.at)+'</span></button>'+telHtml(h.tel);
+  li.firstChild.onclick=line ? ()=>{loyMap.flyToBounds(line.getBounds().pad(.25),{duration:.6});setTimeout(()=>line.openPopup(),650);} : ()=>flyOpen([h.lat,h.lng],m);
+  ul.appendChild(li);
+}
+
+function buildLoy(){
+  const chips=document.getElementById('loyChips'), panel=document.getElementById('loyPanel'), src=document.getElementById('loySrc');
+  const hhmm=EVT_AT.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  let msg=EVT_SRC==='sheet' ? 'ข้อมูลจาก Google Sheet · อัปเดตเมื่อ '+hhmm+' น.' : 'แสดงข้อมูลสำรองที่บันทึกไว้ในเว็บ เพราะโหลด Google Sheet ไม่ได้';
+  if(EVT.skipped.length) msg+=' · ข้ามแถวที่ '+EVT.skipped.join(', ')+' ใน Sheet (พิกัดไม่ถูกต้อง)';
+  src.textContent=msg; src.classList.toggle('warn', EVT_SRC!=='sheet' || EVT.skipped.length>0);
+  chips.innerHTML='<button type="button" class="loy-chip all" data-filter="all" aria-pressed="true"><b>✓</b>ทั้งหมด</button>';
+  if(!EVT.cats.length) panel.insertAdjacentHTML('beforeend','<section><p class="loy-empty">ยังไม่มีข้อมูลจุด standby</p></section>');
+  const usedBridges=new Set();
+  EVT.cats.forEach(c=>{
+    LOY_G[c.key]=L.layerGroup().addTo(loyMap);
+    const n=c.items.length, npts=c.group ? c.items.reduce((a,g)=>a+g.pts.length,0) : n;
+    const b=document.createElement('button'); b.type='button'; b.className='loy-chip'; b.dataset.filter=c.key; b.setAttribute('aria-pressed','false'); b.style.setProperty('--c',c.color);
+    b.innerHTML='<b>'+n+'</b>'+esc(c.name); chips.appendChild(b);
+    const sec=document.createElement('section'); sec.dataset.kind=c.key; sec.style.setProperty('--c',c.color);
+    const count=c.group ? '<b>'+n+'</b> ทีม · <b>'+npts+'</b> จุด' : '<b>'+n+'</b> '+(c.icon==='boat'?'ลำ':'จุด');
+    sec.innerHTML='<div class="loy-sec-h"><span>'+esc(c.name)+'</span><small>'+count+'</small></div><ul class="loy-list"></ul>';
+    panel.appendChild(sec);
+    const ul=sec.querySelector('ul');
+    c.items.forEach((it,i)=> c.group ? addGroup(c,it,i+1,ul) : c.icon==='boat' ? addBoat(c,it,i+1,ul,usedBridges) : addPoint(c,it,i+1,ul));
+    if(c.icon==='boat') usedBridges.forEach(k=>{const br=BRIDGES[k];
+      L.circleMarker(RIVER[br.i],{radius:6,color:'#1b1f4b',weight:2.5,fillColor:'#ffffff',fillOpacity:1}).bindTooltip(br.name,{permanent:true,direction:br.dir||'right',offset:[br.dir==='left'?-8:8,0],className:'bridge-label'}).addTo(LOY_G[c.key]);});
+  });
+  chips.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>setLoyFilter(b.dataset.filter));
+  document.getElementById('loyRiver').hidden=!EVT.cats.some(c=>c.icon==='boat');
+  const sync=()=>document.getElementById('loyMap').classList.toggle('loy-far',loyMap.getZoom()<12.5);
+  loyMap.on('zoomend',sync);
+  const fitAll=()=>{loyMap.invalidateSize();const b=loyBounds();if(b.isValid())loyMap.fitBounds(b.pad(.12));};
+  fitAll();sync();
+  // the panel beside the map sets its height; refit once layout and fonts settle, unless the viewer already moved the map
+  let touched=false;loyMap.on('dragstart',()=>touched=true);loyMap.getContainer().addEventListener('wheel',()=>touched=true,{passive:true});
+  const refit=()=>{if(!touched)fitAll();else loyMap.invalidateSize();};
+  setTimeout(refit,250);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(refit,50));
+}
 function initLoy(){
   if(loyMap){setTimeout(()=>loyMap.invalidateSize(),30);return;}
   loyMap=L.map('loyMap',{zoomControl:false,zoomSnap:0.25,center:[13.75,100.55],zoom:11});
   L.control.zoom({position:'bottomright'}).addTo(loyMap);
-  ['hydro','amb','als','mtl'].forEach(k=>LOY_G[k]=L.layerGroup().addTo(loyMap));
   // พื้นหลัง: ภาพดาวเทียม Esri World Imagery (ไม่ต้องใช้ API key) + ชื่อสถานที่ / สลับเป็นแผนที่ถนน OSM ได้
   const sat=L.layerGroup([
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:19,attribution:'ภาพดาวเทียม © Esri, Maxar, Earthstar Geographics'}),
@@ -626,66 +756,13 @@ function initLoy(){
   };
   document.querySelectorAll('[data-base]').forEach(b=>b.onclick=()=>setBase(b.dataset.base));
   setBase('sat');
-  // HYDROLANCE: แนวแม่น้ำที่แต่ละโรงพยาบาลดูแล
-  HYDRO.zones.forEach(z=>{
-    const path=hydroPath(z), col=css(z.color);
-    L.polyline(path,{color:'#ffffff',weight:17,opacity:.55,interactive:false,lineCap:'round'}).addTo(LOY_G.hydro);
-    const line=L.polyline(path,{color:col,weight:11,opacity:.9,lineCap:'round'}).addTo(LOY_G.hydro)
-      .bindPopup('<div class="pop"><b>'+z.name+'</b><span class="tag" style="background:'+col+'">เรือการแพทย์ฉุกเฉิน</span><br>ดูแลแม่น้ำเจ้าพระยา<br>'+HYDRO.bridges[z.from].name+' → '+HYDRO.bridges[z.to].name+telPop(z.tel)+'</div>');
-    z.line=line;
-    L.marker([z.base.lat,z.base.lng],{icon:L.divIcon({className:'',html:'<div class="loy-ico hydro" style="--hc:'+col+'">'+ICON_BOAT+'</div>',iconSize:[46,34],iconAnchor:[23,17]}),title:z.name,zIndexOffset:450})
-      .bindPopup(()=>line.getPopup().getContent()).addTo(LOY_G.hydro);
-  });
-  HYDRO.bridges.forEach(b=>{const p=RIVER[b.i];
-    L.circleMarker(p,{radius:6,color:'#1b1f4b',weight:2.5,fillColor:'#ffffff',fillOpacity:1}).bindTooltip(b.name,{permanent:true,direction:b.dir||'right',offset:[b.dir==='left'?-8:8,0],className:'bridge-label'}).addTo(LOY_G.hydro);});
-  const add=(p,kind,n)=>{
-    const K=LOY_KIND[kind];
-    const m=L.marker([p.lat,p.lng],{icon:loyIcon(kind,n),title:p.name,zIndexOffset:K.z})
-      .bindPopup('<div class="pop"><b>'+p.name+'</b><span class="tag" style="background:'+css(K.color)+'">'+K.tag+'</span><br>'+K.sub(p)+telPop(p.tel)+'<br><a href="'+gmaps(p)+'" target="_blank" rel="noopener">นำทางด้วย Google Maps ↗</a></div>').addTo(LOY_G[kind]);
-    loyMarkers.push(m);
-    const li=document.createElement('li');
-    li.className='loy-item';
-    li.innerHTML='<button type="button" class="loy-row"><span class="loy-n '+kind+'">'+n+'</span><span class="nm">'+p.name+'</span><span class="at">'+K.sub(p)+'</span></button>'+telHtml(p.tel);
-    li.firstChild.onclick=()=>{loyMap.flyTo([p.lat,p.lng],15,{duration:.5});setTimeout(()=>m.openPopup(),550);};
-    document.getElementById(K.list).appendChild(li);
-  };
-  LOY.amb.forEach((p,i)=>add(p,'amb',i+1));
-  LOY.als.forEach((p,i)=>add(p,'als',i+1));
-  LOY.mtl.forEach((t,i)=>{
-    const n=i+1, li=document.createElement('li');
-    li.className='loy-team';
-    li.innerHTML='<div class="loy-team-h"><span class="loy-n mtl">'+n+'</span><span class="nm">'+t.name+'</span>'+(t.note?'<span class="loy-note">'+t.note+'</span>':'')+'</div><div class="loy-pts"></div>'+telHtml(t.tel);
-    const box=li.querySelector('.loy-pts');
-    t.pts.forEach(p=>{
-      const m=L.marker([p.lat,p.lng],{icon:loyIcon('mtl',n),title:t.name+' · '+p.at,zIndexOffset:LOY_KIND.mtl.z})
-        .bindPopup('<div class="pop"><b>'+t.name+'</b><span class="tag" style="background:'+css('--loy-mtl')+'">Motorlance เวรบ่าย</span><br>ประจำ '+p.at+(t.note?'<br>เวลา: '+t.note:'')+telPop(t.tel)+'<br><a href="'+gmaps(p)+'" target="_blank" rel="noopener">นำทางด้วย Google Maps ↗</a></div>').addTo(LOY_G.mtl);
-      loyMarkers.push(m);
-      const b=document.createElement('button');b.type='button';b.className='loy-pt';
-      b.textContent=p.at;
-      b.onclick=()=>{loyMap.flyTo([p.lat,p.lng],15,{duration:.5});setTimeout(()=>m.openPopup(),550);};
-      box.appendChild(b);
-    });
-    document.getElementById('loyListMtl').appendChild(li);
-  });
-  const sync=()=>document.getElementById('loyMap').classList.toggle('loy-far',loyMap.getZoom()<12.5);
-  loyMap.on('zoomend',sync);
-  const fitAll=()=>{loyMap.invalidateSize();loyMap.fitBounds(L.latLngBounds(LOY_ALL().map(p=>[p.lat,p.lng])).pad(.12));};
-  // list rows for river zones
-  HYDRO.zones.forEach(z=>{const li=document.createElement('li');li.className='loy-item';
-    li.innerHTML='<button type="button" class="loy-row"><span class="loy-n hydro" style="background:'+css(z.color)+'">⛴</span><span class="nm">'+z.name+'</span><span class="at">'+HYDRO.bridges[z.from].name+' → '+HYDRO.bridges[z.to].name+'</span></button>'+telHtml(z.tel);
-    li.firstChild.onclick=()=>{loyMap.flyToBounds(z.line.getBounds().pad(.25),{duration:.6});setTimeout(()=>z.line.openPopup(),650);};
-    document.getElementById('loyListHydro').appendChild(li);});
-  fitAll();sync();
-  // the panel beside the map sets its height; refit once layout and fonts settle, unless the viewer already moved the map
-  let touched=false;loyMap.on('dragstart',()=>touched=true);loyMap.getContainer().addEventListener('wheel',()=>touched=true,{passive:true});
-  const refit=()=>{if(!touched)fitAll();else loyMap.invalidateSize();};
-  setTimeout(refit,250);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(refit,50));
+  evtReady.then(buildLoy);
 }
-// กรองตามประเภท: กดป้ายด้านบน แผนที่และรายการจะเหลือเฉพาะประเภทนั้น / กดซ้ำหรือ "ทั้งหมด" เพื่อดูทุกประเภท
+// กรองตามหมวด: กดป้ายด้านบน แผนที่และรายการจะเหลือเฉพาะหมวดนั้น / กดซ้ำหรือ "ทั้งหมด" เพื่อดูทุกหมวด
 let loyFilter='all';
 function loyBounds(){
-  const ks=loyFilter==='all'?['amb','als','mtl','hydro']:[loyFilter], b=L.latLngBounds([]);
-  ks.forEach(k=>LOY_G[k].eachLayer(l=>b.extend(l.getBounds?l.getBounds():l.getLatLng())));
+  const b=L.latLngBounds([]);
+  Object.entries(LOY_G).forEach(([k,g])=>{ if(loyFilter==='all'||k===loyFilter) g.eachLayer(l=>b.extend(l.getBounds?l.getBounds():l.getLatLng())); });
   return b;
 }
 function setLoyFilter(k){
@@ -696,13 +773,10 @@ function setLoyFilter(k){
   Object.entries(LOY_G).forEach(([kk,g])=>{const on=loyFilter==='all'||kk===loyFilter;if(on&&!loyMap.hasLayer(g))g.addTo(loyMap);if(!on)loyMap.removeLayer(g);});
   const b=loyBounds();if(b.isValid())loyMap.flyToBounds(b.pad(.15),{duration:.6,maxZoom:14});
 }
-document.querySelectorAll('[data-filter]').forEach(c=>c.onclick=()=>setLoyFilter(c.dataset.filter));
-document.getElementById('loyFit').onclick=()=>{if(!loyMap)return;const b=loyBounds();loyMap.flyToBounds(b.pad(.12),{duration:.6,maxZoom:14});};
+document.getElementById('loyFit').onclick=()=>{if(!loyMap)return;const b=loyBounds();if(b.isValid())loyMap.flyToBounds(b.pad(.12),{duration:.6,maxZoom:14});};
+document.getElementById('loyRiver').onclick=()=>loyMap&&loyMap.flyToBounds(L.latLngBounds(RIVER.slice(BRIDGES[0].i,BRIDGES[2].i+1)).pad(.15),{duration:.6});
 // โซนเกาะรัตนโกสินทร์ — จุดหนาแน่น ไอคอนซ้อนกันเมื่อดูทั้งเมือง
-document.getElementById('loyRiver').onclick=()=>loyMap&&loyMap.flyToBounds(L.latLngBounds(RIVER.slice(HYDRO.bridges[0].i,HYDRO.bridges[2].i+1)).pad(.15),{duration:.6});
 document.getElementById('loyOld').onclick=()=>loyMap&&loyMap.flyToBounds([[13.736,100.488],[13.776,100.514]],{duration:.6});
-['amb','als','mtl'].forEach(k=>document.querySelectorAll('[data-count="'+k+'"]').forEach(e=>e.textContent=LOY[k].length));
-document.querySelectorAll('[data-count="mtlpts"]').forEach(e=>e.textContent=LOY.mtl.reduce((a,t)=>a+t.pts.length,0));
 
 const VIEWS={map:['viewMap','tabMap',''],list:['viewList','tabList','#hospitals'],loy:['viewLoy','tabLoy','#loykrathong']};
 function showView(v){

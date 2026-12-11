@@ -30,12 +30,18 @@ def og(title,desc,url,img):
 main=open(d+'/index.html').read()
 main=main.replace(head+'\n', head+'\n'+og('Motorlance กทม.','แผนที่มอเตอร์ไซค์พยาบาลฉุกเฉิน (Motorlance) ของโรงพยาบาลในสังกัดสำนักการแพทย์ กรุงเทพมหานคร · ศูนย์เอราวัณ',BASE,None),1)
 open(d+'/index.html','w').write(main)
-# loy2569/ คือลิงก์หลักสำหรับแชร์ (ใหม่ LINE ยังไม่เคยจำ); loykrathong/ เก็บไว้ให้ลิงก์ที่แชร์ไปแล้วยังใช้ได้
-for slug in ('loy2569','loykrathong'):
+# หน้าแชร์: สำเนาเต็มของหน้า + หัวข้อ/ภาพตัวอย่างของตัวเอง แล้วเปิดที่แท็บงานพิเศษทันที
+# standby/ = ลิงก์แชร์ทั่วไป ใช้ได้ทุกงาน (ข้อมูลมาจาก Google Sheet) / loy2569/ และ loykrathong/ เก็บไว้ให้ลิงก์ที่แชร์ไปแล้วยังใช้ได้
+STB_TITLE='จุด standby การแพทย์ฉุกเฉินของ กทม. ในงานพิเศษ'
+STB_DESC='ศูนย์เอราวัณ สำนักการแพทย์ กรุงเทพมหานคร · แผนที่จุด standby รถพยาบาล CLS BLS ALS Motorlance และ HYDROLANCE'
+pages=[('standby',STB_TITLE,STB_DESC,BASE+'standby/og.jpg?v=1'),
+       ('loy2569',LOY_TITLE,LOY_DESC,BASE+'loykrathong/og.jpg?v=2'),
+       ('loykrathong',LOY_TITLE,LOY_DESC,BASE+'loykrathong/og.jpg?v=2')]
+for slug,title,desc,img in pages:
     loy=main.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<base href="../">',1)
-    loy=loy.replace(head,'<title>'+LOY_TITLE+'</title>',1)
+    loy=loy.replace(head,'<title>'+title+'</title>',1)
     i=loy.index('<meta name="description"'); j=loy.index('<meta name="twitter:card"'); j=loy.index('\n',j)+1
-    loy=loy[:i]+og(LOY_TITLE,LOY_DESC,BASE+slug+'/',BASE+'loykrathong/og.jpg?v=2')+loy[j:]
+    loy=loy[:i]+og(title,desc,BASE+slug+'/',img)+loy[j:]
     loy=loy.replace('</head>','<script>window.START_VIEW="loy"</script>\n</head>',1)
     os.makedirs(d+'/'+slug,exist_ok=True)
     open(d+'/'+slug+'/index.html','w').write(loy)
